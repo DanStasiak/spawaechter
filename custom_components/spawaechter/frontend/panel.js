@@ -146,6 +146,9 @@ const FAM = (() => {
 })();
 /* family:end */
 
+/* Number fields are text fields: phones offer a comma or a point depending on their region, and a real
+   number field silently refuses the other one. null: empty, NaN: not a number. */
+const numOf = (i) => { const t = i.value.replace(/\s/g, "").replace(",", "."); return t === "" ? null : /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN; };
 const T = {
   sub_good: ["The tub is fine.", "Dem Whirlpool geht es gut."], sub_fair: ["One look is worth it.", "Ein Blick lohnt sich."], sub_poor: ["The tub needs you now.", "Der Whirlpool braucht dich jetzt."], sub_unknown: ["No reading right now.", "Gerade kein Messwert."], sub_empty: ["Drained. I stay quiet.", "Entleert. Ich bleibe still."],
   ...Object.fromEntries(["good", "fair", "poor", "unknown"].map((k) => [k, FAM.TX[k]])), using: FAM.TX.using, own: FAM.TX.own, help: FAM.TX.help,
@@ -189,6 +192,7 @@ const WARN = {
 /* The messages of Balboa tubs. Others are shown as they come. */
 const FAULT = { on: ["fault", "Störung"], flow_failed: ["no water flow", "kein Wasserdurchfluss"], low_flow: ["low water flow, often a dirty filter", "wenig Durchfluss, oft ein schmutziger Filter"], heater_dry: ["heater dry", "Heizung trocken"], heater_may_be_dry: ["heater may be dry", "Heizung vielleicht trocken"], heater_too_hot: ["heater too hot", "Heizung zu heiß"], water_too_hot: ["water too hot", "Wasser zu heiß"], hot_fault: ["overheating", "Überhitzung"], pump_stuck: ["pump stuck on", "Pumpe schaltet nicht ab"], sensor_a_fault: ["sensor A broken", "Fühler A defekt"], sensor_b_fault: ["sensor B broken", "Fühler B defekt"], sensor_out_of_sync: ["the sensors disagree", "die Fühler widersprechen sich"], service_sensor_sync: ["the sensors disagree, call service", "die Fühler widersprechen sich, Kundendienst rufen"], memory_failure: ["memory failure", "Speicherfehler"], settings_reset: ["settings were reset, check the target temperature", "Einstellungen zurückgesetzt, prüfe die Zieltemperatur"], gfci_test_failed: ["the residual current test failed", "der FI-Test schlug fehl"] };
 const CODE = {
+  numRange: ["Enter a number from {a} to {b}.", "Gib eine Zahl von {a} bis {b} ein."], numWhole: ["Enter a whole number from {a} to {b}.", "Gib eine ganze Zahl von {a} bis {b} ein."],
   dead_run: ["No power below must be smaller than Runs from.", "Kein Strom unter muss kleiner sein als Läuft ab."], nothing_linked: ["Choose at least the power meter or the tub itself.", "Wähle mindestens den Leistungsmesser oder den Whirlpool selbst."], invalid: ["Something in the form does not fit: {a}", "Etwas im Formular passt nicht: {a}"], not_found: ["This tub no longer exists.", "Diesen Whirlpool gibt es nicht mehr."], too_many: ["There is no room for more tubs.", "Für weitere Whirlpools ist kein Platz."],
   unauthorized: ["Only administrators can do that.", "Das können nur Administratoren."], not_ready: ["Spawächter is not ready yet.", "Spawächter ist noch nicht bereit."], device_error: ["That did not work.", "Das hat nicht geklappt."],
 };
@@ -224,7 +228,7 @@ h2{font-size:19.2px;line-height:1.25;margin:0 0 10px}h3{font-size:16px;margin:14
 svg.chart{display:block;width:100%;height:220px;touch-action:pan-y}svg.chart text{font-size:12px;fill:var(--muted)}.tip{min-height:22px}
 .log{list-style:none;margin:0;padding:0}.log .day{font:700 15.2px var(--display);margin:14px 0 4px}.log .day:first-child{margin-top:0}.log .r{display:grid;grid-template-columns:52px 1fr auto;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.log .r span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}.warnt{color:var(--poort)}
 .wrap dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:8px 14px}.wrap dt{color:var(--muted)}.wrap dd{margin:0;font-weight:700;text-align:right}
-dialog{border:0;border-radius:18px;padding:0;width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 32px);background:var(--surface);color:var(--ink);overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba(8,16,24,.55)}.dh{display:flex;align-items:center;gap:10px;padding:16px 20px 10px}.dh h2{flex:1;margin:0;font-size:20.8px}.db{padding:2px 20px 18px;overflow:auto}.df{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px 16px;border-top:1px solid var(--line);flex-wrap:wrap}.df .btn:first-child:not(:only-child).left{margin-right:auto;color:var(--poort);box-shadow:inset 0 0 0 1.5px var(--poort)}
+dialog{border:0;border-radius:18px;padding:0;width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 2*max(16px,env(safe-area-inset-top,0px) + 8px,env(safe-area-inset-bottom,0px) + 8px));background:var(--surface);color:var(--ink);overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba(8,16,24,.55)}.dh{display:flex;align-items:center;gap:10px;padding:16px 20px 10px}.dh h2{flex:1;margin:0;font-size:20.8px}.db{padding:2px 20px 18px;overflow:auto}.df{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px 16px;border-top:1px solid var(--line);flex-wrap:wrap}.df .btn:first-child:not(:only-child).left{margin-right:auto;color:var(--poort);box-shadow:inset 0 0 0 1.5px var(--poort)}
 details{border-top:1px solid var(--line)}summary{padding:12px 0;font-weight:700;cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline}summary::-webkit-details-marker{display:none}summary::before{content:"›";font:700 19.2px var(--display)}details[open]>summary::before{transform:rotate(90deg)}details[open]{padding-bottom:12px}details ol{margin:0 0 10px;padding-left:22px}details li{margin-bottom:5px}
 .fg{display:grid;gap:14px 12px;grid-template-columns:1fr 1fr}.fl{display:block;min-width:0}.fl.full{grid-column:1/-1}.fl>span{display:block;font-weight:700;font-size:15.2px;margin-bottom:4px}.fl small{display:block;color:var(--muted);margin-top:4px;font-size:13.6px}.fl small.rd{color:var(--goodt);font-weight:600}.fl small.bad{color:var(--poort)}.in{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 12px}.fl>.un,.un{display:flex;align-items:center;gap:8px}.un .in{flex:1;min-width:0}.fl .in+.in{margin-top:6px}@media(max-width:480px){.fg{grid-template-columns:1fr}}
 .cb{display:flex;gap:10px;align-items:flex-start;padding:8px 0}.cb input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--act)}.msg{color:var(--poort);font-weight:700;flex-basis:100%}.msg.ok{color:var(--goodt)}.why{border-radius:14px;padding:12px 16px;background:var(--tint);margin-bottom:12px}.why ul{margin:4px 0 0;padding-left:20px}.why.hard{box-shadow:inset 5px 0 0 var(--poor)}.why.soft{box-shadow:inset 5px 0 0 var(--fair)}
@@ -418,7 +422,12 @@ class SpawaechterPanel extends HTMLElement {
     if (k === "name") return `<label class="fl full">${lab}<input class="in" name="name" maxlength="60" value="${esc(v)}" autocomplete="off"></label>`;
     if (LISTS.has(k)) return `<div class="fl full" role="group" aria-label="${esc(this.t("f_" + k))}">${lab}${[...v, ""].map((x) => this._ent(k, x)).join("")}${help}</div>`;
     if (ENT[k]) return `<label class="fl full">${lab}${this._ent(k, v)}<span class="now" style="margin:0">${this._reading(v)}</span>${help}</label>`;
-    const [a, b, u] = RANGE[k], unit = k === "cold" ? this._s.unit : u || this._s.currency; return `<label class="fl">${lab}<span class="un" style="font-weight:400;margin:0"><input class="in" type="number" inputmode="decimal" name="${k}" min="${a}" max="${b}" step="any" value="${v ?? ""}" ${k === "price" && this._s.price_auto != null ? `placeholder="${this._s.price_auto}"` : ""}>${esc(unit)}</span>${help}</label>`;
+    const [a, b, u] = RANGE[k], unit = k === "cold" ? this._s.unit : u || this._s.currency; return `<label class="fl">${lab}<span class="un" style="font-weight:400;margin:0">${this._num(k, a, b, v, k === "price" && this._s.price_auto != null ? `placeholder="${this.n(this._s.price_auto, 4)}"` : "")}${esc(unit)}</span>${help}</label>`;
+  }
+  _num(k, a, b, v, extra = "") { return `<input class="in" inputmode="${a < 0 ? "text" : "decimal"}" autocomplete="off" data-num name="${k}" data-min="${a}" data-max="${b}" value="${v == null ? "" : this.de ? String(v).replace(".", ",") : v}" ${extra}>`; }
+  _numBad(i) {
+    const v = numOf(i), a = +i.dataset.min, b = +i.dataset.max, bad = v !== null && !(v >= a && v <= b && (!i.dataset.whole || Number.isInteger(v)));
+    i.setCustomValidity(bad ? this.t(i.dataset.whole ? "numWhole" : "numRange", this.n(a), this.n(b)) : ""); if (bad) i.addEventListener("input", () => i.setCustomValidity(""), { once: true }); return bad;
   }
   _ent(k, v) { return `<input class="in" name="${k}" list="l-${k}" value="${esc(v)}" placeholder="${ENT[k][0][0]}. …" autocomplete="off" spellcheck="false" autocapitalize="off" ${LISTS.has(k) ? `aria-label="${esc(this.t("f_" + k))}"` : ""}>`; }
   _tubForm(id, sec) {
@@ -480,11 +489,11 @@ class SpawaechterPanel extends HTMLElement {
   }
   async _submit(f) {
     const go = f.querySelector(".btn.go"), kind = f.dataset.form; if (go.disabled) return; const data = {}, name = f.querySelector("[name=name]");
-    const bad = [...f.querySelectorAll("input[type=number]")].find((i) => !i.checkValidity()) || (name && !name.value.trim() ? name : null);
+    const bad = [...f.querySelectorAll("[data-num]")].find((i) => this._numBad(i)) || (name && !name.value.trim() ? name : null);
     if (bad) { bad.closest("details")?.setAttribute("open", ""); bad.focus(); bad.reportValidity(); if (bad === name) this._say(this.t("invalid", this.t("f_name"))); return; }
     go.disabled = true; this._note = null;
     try {
-      for (const i of f.querySelectorAll("[name]")) { if (LISTS.has(i.name)) continue; if (i.type === "number" && i.value === "") { if (i.name === "price") data.price = null; continue; } data[i.name] = i.type === "checkbox" ? i.checked : i.type === "number" ? Number(i.value) : i.value.trim(); }
+      for (const i of f.querySelectorAll("[name]")) { if (LISTS.has(i.name)) continue; if ("num" in i.dataset && numOf(i) === null) { if (i.name === "price") data.price = null; continue; } data[i.name] = i.type === "checkbox" ? i.checked : "num" in i.dataset ? numOf(i) : i.value.trim(); }
       if (kind === "house") { await this._ws("save_settings", { data }); this._d.close(); return; }
       for (const k of LISTS) data[k] = [...f.querySelectorAll(`[name=${k}]`)].map((i) => i.value.trim()).filter(Boolean);
       const r = await this._ws("save_tub", { tub: this._edit || null, data }); this._d.close(); if (!this._edit) this._open(r.tub);
