@@ -452,6 +452,8 @@ class Guard:
         if run := self.open_run(key):
             rows.append(run)
         for row in rows:
+            # From here on the day is measured and no longer only looked up.
+            row.pop("past", None)
             row["kwh"] += kwh
             row["own"] += own
             row["cost"] += cost
