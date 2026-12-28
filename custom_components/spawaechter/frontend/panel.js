@@ -295,7 +295,7 @@ class SpawaechterPanel extends HTMLElement {
   _err(e) { const c = e?.code; return CODE[c] ? this.t(c, String(e.message || "").slice(0, 120)) : this.t("device_error"); }
   get loc() { return this.de ? "de" : "en-GB"; }
   n(v, d = 1) { return v == null ? "–" : Number(v).toLocaleString(this.de ? "de" : "en", { maximumFractionDigits: d }); }
-  deg(v) { return v == null ? "–" : `${this.n(v)} ${this._s.unit}`; }
+  deg(v) { return v == null ? "–" : `${this.n(v)}\u00a0${this._s.unit}`; }
   w(v) { return v == null ? "–" : v >= 1000 ? `${this.n(v / 1000, 1)} kW` : `${this.n(v, 0)} W`; }
   money(v, d = 2) { try { return Number(v).toLocaleString(this.de ? "de" : "en", { style: "currency", currency: this._s.currency || "EUR", minimumFractionDigits: d, maximumFractionDigits: d }); } catch (e) { return this.n(v, d); } }
   _ago(x) { const m = Math.round((Date.now() - new Date(x)) / 60000); return m < 2 ? this.t("now") : m < 90 ? this.t("mAgo", m) : m < 2880 ? this.t("hAgo", Math.round(m / 60)) : this.t("dAgo", Math.round(m / 1440)); }
