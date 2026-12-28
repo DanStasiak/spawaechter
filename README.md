@@ -11,12 +11,15 @@
 ## What it does
 - **Frost guard.** Does the tub have power? Did the pump run today? Is the water warm enough? Does the tub report a fault? If one answer is no, you see it at once, and it counts more while it freezes outside.
 - **What it costs.** Today, 7 days, 30 days, and every day and month as a bar. With a sensor for grid power it also shows how much your sun or battery covers.
+- **Messages.** To your phone, WhatsApp or e-mail: once for each thing, a daily reminder while it is open, and one when all is well again.
+- **Rest or Bath with one tap.** Sets temperature and heating mode, and tells you when the water will be warm.
+- **Care.** Remembers the filter and the change of water.
 - **Every run in a log.** When pump and heater ran, for how long, how warm the water got and what it cost.
 - **Ask the AI why (optional).** With an [AI Task](https://www.home-assistant.io/integrations/ai_task/) in Home Assistant, a button explains what drives the costs and names the one change that saves the most. It is asked only when you tap, and the last answer is kept.
 - **A card for your dashboards** with everything on one panel.
 - English and German, light and dark, phone and desktop. No cloud, no account, unless you ask your own AI.
 
-It only watches and warns. It never switches the tub on or off on its own.
+It only watches and warns. It never switches anything on its own, only when you tap.
 
 ## What you need
 A power meter for the tub is enough: any socket, relay or meter in Home Assistant that shows watts. If the tub itself is in Home Assistant too, for example through Balboa, Gecko or SmartTub, you also get water temperature, target and faults.
@@ -31,13 +34,14 @@ A power meter for the tub is enough: any socket, relay or meter in Home Assistan
 ## Get a message
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fspawaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fspawaechter%2Fattention.yaml)
 
-The blueprint sends you a message for every new warning and, if you like, reminds you once a day.
+Open **Messages** at the top of the page, choose who gets them, send a test and save. The blueprint is for everything beyond that, for example a light that turns red.
 
 ## The card
 ```yaml
 type: custom:spawaechter-card
 # tub: Hot tub        # only needed with more than one tub
 # title: Whirlpool
+# compact: true       # one line, more only when something is wrong
 # costs: false        # hide the costs
 # ai: false           # hide the AI
 # controls: false     # hide target temperature, heating mode and switches
@@ -52,7 +56,7 @@ type: custom:spawaechter-card
 |---|---|
 | No power | the meter shows less than your limit for 15 minutes |
 | Meter silent | no reading for 15 minutes, or the same old reading for more than an hour although the meter normally speaks often |
-| Pump did not run | longer than your limit, 26 hours to begin with |
+| Pump did not run | longer than your limit, 26 hours to begin with; runs under 10 minutes do not count |
 | Water too cold | below your limit for 10 minutes; it stays until warmer water is seen |
 | Fault | a new message of the tub, until you clear it |
 | Not reached | no connection to the tub for 6 hours |

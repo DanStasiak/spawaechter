@@ -26,6 +26,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .const import (
+    CARE,
     COLD_AFTER,
     DAYS_KEPT,
     DEAD_AFTER,
@@ -40,11 +41,13 @@ from .const import (
     NORMAL_FAULTS,
     PAGES,
     POOR,
+    REAL_RUN,
     SILENT_AFTER,
     STORAGE_VERSION,
     UNKNOWN,
     WARNINGS,
 )
+from .notify import async_send, say
 from .tubs import SETTINGS, slug, tub_checked
 
 _LOGGER = logging.getLogger(__name__)
@@ -132,6 +135,8 @@ class Guard:
         self._beat: dict[str, datetime | None] = {}
         self._stuck: set[str] = set()
         self._begin: dict[str, dict[str, Any]] = {}
+        # Mean temperature outside of the last days
+        self.outs: dict[str, float] = {}
         self._dirty = False
         self._saved = dt_util.utcnow()
         self._listeners: list[Callable[[bool], None]] = []
@@ -275,6 +280,7 @@ class Guard:
                     )
                     if self.energy_price is None:
                         self.energy_price = live if live is not None else fixed
+        await self._look_outside()
         self.low_soon = None
         weather = self.settings["weather"]
         if weather and self.hass.states.get(weather):
@@ -300,6 +306,34 @@ class Guard:
                 _LOGGER.debug("No forecast: %s", err)
         self.check()
         self.tell()
+
+    async def _look_outside(self) -> None:
+        """How cold each of the last days was."""
+        entity = self.settings["outside"]
+        if not entity:
+            self.outs = {}
+            return
+        try:
+            rows = await get_instance(self.hass).async_add_executor_job(
+                statistics.statistics_during_period,
+                self.hass,
+                dt_util.start_of_local_day() - timedelta(days=BACK_DAYS),
+                None,
+                {entity},
+                "day",
+                None,
+                {"mean"},
+            )
+        except Exception:  # noqa: BLE001 - only a bonus
+            _LOGGER.debug("No temperatures of the past", exc_info=True)
+            return
+        self.outs = {
+            dt_util.as_local(dt_util.utc_from_timestamp(r["start"]))
+            .date()
+            .isoformat(): round(r["mean"], 1)
+            for r in rows.get(entity, [])
+            if r.get("mean") is not None
+        }
 
     # ---- readings ----
 
@@ -430,9 +464,8 @@ class Guard:
         if (temp := self.water(tub)) is not None:
             mem["temp"], mem["temp_at"] = temp, now.isoformat()
             if row := self.open_run(key):
-                row["temp_from"] = (
-                    temp if row["temp_from"] is None else row["temp_from"]
-                )
+                if row["temp_from"] is None:
+                    row["temp_from"], row["temp_since"] = temp, now.isoformat()
                 row["temp_to"] = temp
         self._read_fault(tub, mem)
         self._dirty = True
@@ -505,8 +538,14 @@ class Guard:
                 self.tell(True)
             if row is not None:
                 row["peak"] = max(row["peak"], watts)
-                mem["last_run"] = now.isoformat()
+                mem["seen_run"] = now.isoformat()
+                if self._real(row, now):
+                    mem["last_run"] = now.isoformat()
             return
+        if watts is not None and watts >= tub["dead_w"]:
+            # What it takes to stand by, slowly learned
+            old = mem.get("rest_w")
+            mem["rest_w"] = watts if old is None else old + (watts - old) * 0.01
         self._since.pop((key, "busy"), None)
         if row is None:
             self._since.pop((key, "quiet"), None)
@@ -515,7 +554,11 @@ class Guard:
         # Without a reading the end is not known yet, so wait longer.
         if now - since >= (SETTLE if watts is not None else timedelta(minutes=10)):
             row["end"] = since.isoformat()
-            mem["last_run"] = row["end"]
+            if self._real(row, since):
+                mem["last_run"] = row["end"]
+            if rate := self.heat_rate(row, since):
+                old = mem.get("rate")
+                mem["rate"] = round(rate if old is None else (old + rate) / 2, 2)
             self._since.pop((key, "quiet"), None)
             self.save()
             self.tell(True)
@@ -529,7 +572,194 @@ class Guard:
             return
         watts = self.power(tub)
         if watts is not None and watts < tub["run_w"]:
-            row["end"] = mem.get("last_run") or row["start"]
+            row["end"] = max(mem.get("seen_run") or "", row["start"])
+
+    @staticmethod
+    def _real(row: dict[str, Any], until: datetime) -> bool:
+        """Long enough to warm the pipes."""
+        start = when(row["start"])
+        return bool(start) and until - start >= timedelta(minutes=REAL_RUN)
+
+    @staticmethod
+    def heat_rate(row: dict[str, Any], until: datetime) -> float | None:
+        """Degrees per hour of a run that really heated."""
+        since = when(row.get("temp_since"))
+        if since is None or row["temp_to"] is None or row["peak"] < 1000:
+            return None
+        rise, hours = row["temp_to"] - row["temp_from"], until - since
+        if rise < 1.5 or hours < timedelta(minutes=20):
+            return None
+        return rise / (hours.total_seconds() / 3600)
+
+    def usual(self, key: str) -> str | None:
+        """The time of day at which it runs by itself, if it is regular."""
+        line = dt_util.utcnow() - timedelta(days=8)
+        days: dict[str, list[int]] = {}
+        for row in self.log:
+            start, end = when(row["start"]), when(row["end"])
+            if row["tub"] != key or not start or not end or start < line:
+                continue
+            if end - start >= timedelta(minutes=20):
+                local = dt_util.as_local(start)
+                days.setdefault(local.date().isoformat(), []).append(
+                    # A run is seen a little late.
+                    local.hour * 60 + local.minute
+                )
+        best: list[int] = []
+        for at in (m for row in days.values() for m in row):
+            near = [
+                close[0]
+                for row in days.values()
+                if (close := [m for m in row if abs(m - at) <= 20])
+            ]
+            if len(near) > len(best):
+                best = near
+        if len(best) < 3 or len(best) < len(days) * 0.6:
+            return None
+        middle = round(sorted(best)[len(best) // 2] / 5) * 5 % 1440
+        return f"{middle // 60:02d}:{middle % 60:02d}"
+
+    def warm_at(self, key: str, tub: dict[str, Any]) -> str | None:
+        """When the water reaches its target, while it heats."""
+        climate = self.hass.states.get(tub["climate"]) if tub["climate"] else None
+        water, row = self.water(tub), self.open_run(key)
+        if climate is None or water is None or row is None:
+            return None
+        target = as_float(climate.attributes.get("temperature"))
+        watts = self.power(tub) or 0
+        if target is None or target - water < 0.5 or watts < 1000:
+            return None
+        now = dt_util.utcnow()
+        rate = self.heat_rate(row, now) or self.mem.get(key, {}).get("rate")
+        if not rate or (hours := (target - water) / rate) > 72:
+            return None
+        return (now + timedelta(hours=hours)).isoformat()
+
+    # ---- care ----
+
+    def care(self, key: str) -> list[dict[str, Any]]:
+        """Filter and water: when it was done and when it is due."""
+        done, out = self.mem.get(key, {}).get("care") or {}, []
+        for kind, field in CARE.items():
+            if not (days := self.tubs[key][field]):
+                continue
+            last = dt_util.parse_date(done.get(kind) or "")
+            due = last + timedelta(days=days) if last else None
+            out.append(
+                {
+                    "id": kind,
+                    "last": last.isoformat() if last else None,
+                    "due": due.isoformat() if due else None,
+                    "late": bool(due) and due <= dt_util.now().date(),
+                }
+            )
+        return out
+
+    @callback
+    def care_done(self, key: str, kind: str, day: str | None) -> str | None:
+        """Note a day, or take it back. Returns what was there before."""
+        if key not in self.tubs:
+            raise SpaError("not_found")
+        care = self.mem.setdefault(key, {}).setdefault("care", {})
+        before = care.pop(kind, None)
+        if day:
+            care[kind] = day
+        self.save()
+        self.tell()
+        return before
+
+    # ---- messages ----
+
+    def _message(self, key: str, kinds: list[str], extra: str = "") -> str:
+        """What the phone shows."""
+        tub, mem = self.tubs[key], self.mem.get(key, {})
+        fault = str((mem.get("fault") or {}).get("kind") or "").replace("_", " ")
+        lines = [f"{tub['name']} {say(self.hass, k, fault=fault)}" for k in kinds]
+        if extra:
+            lines.append(say(self.hass, extra))
+        unit, facts = self.hass.config.units.temperature_unit, []
+        if mem.get("temp") is not None:
+            facts.append(f"{say(self.hass, 'water')} {mem['temp']:g} {unit}")
+        if (out := self.outside()) is not None:
+            facts.append(f"{say(self.hass, 'outside')} {out:g} {unit}")
+        if facts:
+            lines.append(", ".join(facts) + ".")
+        if self.freezing() and any(k in WARNINGS for k in kinds):
+            lines.append(say(self.hass, "frost"))
+        return "\n".join(lines)
+
+    def _send(self, key: str, kinds: list[str], extra: str = "") -> None:
+        if targets := self.settings["notify"]:
+            self.hass.async_create_task(
+                async_send(self.hass, targets, self._message(key, kinds, extra))
+            )
+
+    def _over(self, key: str, warning: str) -> bool:
+        """It is really over, and not only not seen yet after a restart."""
+        tub, mem = self.tubs[key], self.mem.get(key, {})
+        if tub["empty"]:
+            return True
+        watts = self.power(tub)
+        if warning == "no_power":
+            return not tub["power"] or (watts is not None and watts >= tub["dead_w"])
+        if warning == "meter_silent":
+            return not tub["power"] or watts is not None
+        if warning == "tub_gone":
+            climate = self.hass.states.get(tub["climate"]) if tub["climate"] else None
+            return not tub["climate"] or (climate and climate.state not in GONE)
+        if warning == "missed":
+            last = when(mem.get("last_run"))
+            gap = timedelta(hours=tub["max_gap"])
+            return bool(last) and dt_util.utcnow() - last <= gap
+        return not mem.get(warning)
+
+    @callback
+    def _speak(self, key: str, found: list[str]) -> None:
+        """Tell each thing once, remind once a day, and say when it is over."""
+        mem = self.mem[key]
+        told, now = list(mem.get("told") or []), dt_util.now()
+        today = now.date().isoformat()
+        if new := [w for w in found if w not in told]:
+            self._send(key, new)
+            mem["told"], mem["reminded"] = told + new, today
+            self.save()
+            return
+        if gone := [w for w in told if w not in found and self._over(key, w)]:
+            mem["told"] = [w for w in told if w not in gone]
+            if not mem["told"]:
+                if self.settings["notify_clear"] and not self.tubs[key]["empty"]:
+                    self._send(key, ["clear"])
+            self.save()
+            return
+        if f"{now:%H:%M}" < self.settings["remind_at"] or mem.get("reminded") == today:
+            return
+        late = [c for c in self.care(key) if c["late"]]
+        fresh = [
+            c for c in late if (mem.get("care_told") or {}).get(c["id"]) != c["due"]
+        ]
+        open_ = found if self.settings["remind"] else []
+        if (open_ or fresh) and not self.tubs[key]["empty"]:
+            self._send(
+                key, [*open_, *(c["id"] for c in fresh)], "still" if open_ else ""
+            )
+            mem["care_told"] = {
+                **(mem.get("care_told") or {}),
+                **{c["id"]: c["due"] for c in fresh},
+            }
+        mem["reminded"] = today
+        self.save()
+
+    async def async_test(self, targets: list[str]) -> list[str]:
+        """Send a test message. Returns who was not reached."""
+        try:
+            targets = SETTINGS({"notify": targets})["notify"]
+        except vol.Invalid as err:
+            raise SpaError("invalid", str(err)) from err
+        if not targets:
+            raise SpaError("no_target")
+        key = next(iter(self.tubs), None)
+        name = self.tubs[key]["name"] if key else "Spawächter"
+        return await async_send(self.hass, targets, f"{name} {say(self.hass, 'test')}")
 
     def _trim(self) -> None:
         line = (dt_util.utcnow() - timedelta(days=LOG_DAYS)).isoformat()
@@ -641,6 +871,7 @@ class Guard:
                         },
                     )
             self.warnings[key] = found
+            self._speak(key, found)
 
     # ---- changes from the page ----
 
@@ -773,7 +1004,10 @@ class Guard:
         """A person took care of the message."""
         if key not in self.tubs:
             raise SpaError("not_found")
-        self.mem[key].pop("fault", None)
+        mem = self.mem[key]
+        mem.pop("fault", None)
+        # Whoever clears it knows about it and needs no all-clear.
+        mem["told"] = [w for w in mem.get("told") or [] if w != "fault"]
         self.check()
         self.save()
         self.tell()
@@ -820,6 +1054,10 @@ class Guard:
                     "last_run": mem.get("last_run"),
                     "fault": mem.get("fault"),
                     "ai": mem.get("ai"),
+                    "usual": self.usual(key),
+                    "warm_at": self.warm_at(key, tub),
+                    "rest_w": mem.get("rest_w"),
+                    "care": self.care(key),
                     "days": self.days.get(key, {}),
                     "used": {str(n): self.used(key, n) for n in (1, 7, 30)},
                 }
@@ -834,6 +1072,7 @@ class Guard:
             "outside": self.outside(),
             "low_soon": self.low_soon,
             "freezing": self.freezing(),
+            "outs": self.outs,
         }
 
     def export(self) -> dict[str, Any]:

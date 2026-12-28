@@ -11,12 +11,15 @@
 ## Was er macht
 - **Frostwächter.** Hat der Whirlpool Strom? Lief die Pumpe heute? Ist das Wasser warm genug? Meldet er eine Störung? Stimmt etwas nicht, siehst du es sofort, und bei Frost zählt es mehr.
 - **Was er kostet.** Heute, 7 Tage, 30 Tage, und jeder Tag und Monat als Balken. Mit einem Sensor für den Netzbezug zeigt er auch, wie viel deine Sonne oder Batterie deckt.
+- **Nachrichten.** Aufs Handy, per WhatsApp oder E-Mail: einmal für jede Sache, täglich eine Erinnerung, solange sie offen ist, und eine, wenn wieder alles gut ist.
+- **Ruhe oder Baden mit einem Tipp.** Stellt Temperatur und Heizmodus ein und sagt dir, wann das Wasser warm ist.
+- **Pflege.** Denkt an den Filter und den Wasserwechsel.
 - **Jeder Lauf im Protokoll.** Wann Pumpe und Heizung liefen, wie lange, wie warm das Wasser wurde und was es gekostet hat.
 - **Frag die KI, warum (freiwillig).** Mit einem [AI Task](https://www.home-assistant.io/integrations/ai_task/) in Home Assistant erklärt ein Knopf, was die Kosten treibt, und nennt die eine Änderung, die am meisten spart. Sie wird nur gefragt, wenn du tippst, und die letzte Antwort bleibt stehen.
 - **Eine Karte für deine Dashboards** mit allem auf einem Panel.
 - Deutsch und Englisch, hell und dunkel, Handy und Computer. Keine Cloud, kein Konto, außer du fragst deine eigene KI.
 
-Er passt nur auf und warnt. Er schaltet den Whirlpool nie von selbst ein oder aus.
+Er passt nur auf und warnt. Er schaltet nie etwas von selbst, nur wenn du tippst.
 
 ## Was du brauchst
 Ein Leistungsmesser für den Whirlpool genügt: jede Steckdose, jedes Relais und jeder Zähler in Home Assistant, der Watt zeigt. Ist auch der Whirlpool selbst in Home Assistant, zum Beispiel über Balboa, Gecko oder SmartTub, bekommst du dazu Wassertemperatur, Ziel und Störungen.
@@ -31,13 +34,14 @@ Ein Leistungsmesser für den Whirlpool genügt: jede Steckdose, jedes Relais und
 ## Eine Nachricht bekommen
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fspawaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fspawaechter%2Fattention.yaml)
 
-Der Blueprint schickt dir bei jeder neuen Warnung eine Nachricht und erinnert dich auf Wunsch einmal am Tag.
+Öffne oben auf der Seite **Nachrichten**, wähle, wer sie bekommt, schick einen Test und speichere. Der Blueprint ist für alles darüber hinaus, zum Beispiel ein Licht, das rot wird.
 
 ## Die Karte
 ```yaml
 type: custom:spawaechter-card
 # tub: Whirlpool      # nur bei mehreren Whirlpools nötig
 # title: Whirlpool
+# compact: true       # eine Zeile, mehr nur wenn etwas nicht stimmt
 # costs: false        # Kosten ausblenden
 # ai: false           # KI ausblenden
 # controls: false     # Zieltemperatur, Heizmodus und Schalter ausblenden
@@ -52,7 +56,7 @@ type: custom:spawaechter-card
 |---|---|
 | Kein Strom | der Zähler zeigt 15 Minuten lang weniger als deine Grenze |
 | Zähler stumm | 15 Minuten kein Messwert, oder mehr als eine Stunde derselbe alte Wert, obwohl der Zähler sonst oft meldet |
-| Pumpe lief nicht | länger als deine Grenze, zu Beginn 26 Stunden |
+| Pumpe lief nicht | länger als deine Grenze, zu Beginn 26 Stunden; Läufe unter 10 Minuten zählen nicht |
 | Wasser zu kalt | 10 Minuten unter deiner Grenze; bleibt, bis wärmeres Wasser gemessen wird |
 | Störung | eine neue Meldung des Whirlpools, bis du sie löschst |
 | Nicht erreichbar | 6 Stunden keine Verbindung zum Whirlpool |

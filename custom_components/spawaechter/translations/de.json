@@ -52,6 +52,12 @@
       },
       "cost_today": {
         "name": "Kosten heute"
+      },
+      "cost_month": {
+        "name": "Kosten in diesem Monat"
+      },
+      "water": {
+        "name": "Wasser, zuletzt gemessen"
       }
     }
   }

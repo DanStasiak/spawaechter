@@ -93,7 +93,7 @@ async def test_stuck_meter(hass, entry, freezer):
 async def test_missed_run(hass, entry, freezer):
     guard = hass.data[DOMAIN]
     power(hass, 200)
-    await go(hass, freezer, 5 * 60)
+    await go(hass, freezer, 15 * 60)
     power(hass, 9)
     await go(hass, freezer, 5 * 60)
     row = guard.log[-1]
@@ -101,7 +101,7 @@ async def test_missed_run(hass, entry, freezer):
     minutes = (
         dt_util.parse_datetime(row["end"]) - dt_util.parse_datetime(row["start"])
     ).seconds / 60
-    assert 4.5 <= minutes <= 5.5
+    assert 14.5 <= minutes <= 15.5
     freezer.tick(timedelta(hours=25))
     await go(hass, freezer, 60)
     assert guard.warnings[KEY] == []
@@ -335,6 +335,133 @@ async def test_ai(hass, entry, freezer):
     with pytest.raises(SpaError) as err:
         await ai.async_ask(hass, guard, KEY)
     assert err.value.code == "ai_failed"
+
+
+async def test_a_short_try_is_no_run_for_the_frost_guard(hass, entry, freezer):
+    guard = hass.data[DOMAIN]
+    before = guard.mem[KEY]["last_run"]
+    power(hass, 200)
+    await go(hass, freezer, 3 * 60)
+    power(hass, 9)
+    await go(hass, freezer, 3 * 60)
+    assert guard.log[-1]["end"] and guard.mem[KEY]["last_run"] == before
+
+
+@pytest.fixture
+def post(hass):
+    """Two ways to write to somebody: an action and an entity."""
+    got = []
+    hass.services.async_register("notify", "chat", lambda c: got.append(dict(c.data)))
+    hass.services.async_register(
+        "notify", "send_message", lambda c: got.append(dict(c.data))
+    )
+    hass.states.async_set("notify.phone", "unknown")
+    return got
+
+
+async def test_messages(hass, entry, freezer, post):
+    guard = hass.data[DOMAIN]
+    guard.tubs[KEY]["max_gap"] = 200
+    assert await guard.async_test(["notify.chat", "notify.nobody"]) == ["notify.nobody"]
+    assert "test message" in post.pop()["message"]
+    with pytest.raises(SpaError):
+        await guard.async_test([])
+    await guard.async_save_settings(
+        {**guard.settings, "notify": ["notify.chat", "notify.phone"]}
+    )
+    hass.states.async_set("sensor.outside", "-2")
+    power(hass, 0)
+    await go(hass, freezer, 16 * 60)
+    assert len(post) == 2 and post[1]["entity_id"] == "notify.phone"
+    assert "has no power" in post[0]["message"] and "-2" in post[0]["message"]
+    assert "freezing" in post[0]["message"]
+    # Not again, also not after a restart of Home Assistant.
+    guard._since.clear()
+    await go(hass, freezer, 20 * 60)
+    assert len(post) == 2
+    # The next morning once more
+    freezer.tick(timedelta(days=1, hours=9))
+    await go(hass, freezer, 60)
+    await go(hass, freezer, 60)
+    assert len(post) == 4 and "Still open" in post[2]["message"]
+    power(hass, 9)
+    await go(hass, freezer, 60)
+    assert len(post) == 6 and "fine again" in post[4]["message"]
+
+
+async def test_messages_wait_for_a_silent_meter(hass, entry, freezer, post):
+    """After a restart the meter is not there yet. That is no all-clear."""
+    guard = hass.data[DOMAIN]
+    await guard.async_save_settings({**guard.settings, "notify": ["notify.chat"]})
+    guard.mem[KEY]["told"] = ["no_power", "missed"]
+    guard.mem[KEY]["last_run"] = "2026-11-01T00:00:00+00:00"
+    guard.mem[KEY]["reminded"] = "2026-12-01"
+    hass.states.async_set("sensor.tub_power", "unavailable")
+    await go(hass, freezer, 60)
+    assert post == [] and guard.mem[KEY]["told"] == ["no_power", "missed"]
+
+
+async def test_clearing_a_fault_needs_no_message(hass, entry, freezer, post):
+    guard = hass.data[DOMAIN]
+    await guard.async_save_settings({**guard.settings, "notify": ["notify.chat"]})
+    hass.states.async_set(
+        "event.tub", "2026-12-01T10:05:00+00:00", {"event_type": "low_flow"}
+    )
+    await go(hass, freezer, 60)
+    assert "low flow" in post.pop()["message"]
+    guard.fault_seen(KEY)
+    await go(hass, freezer, 60)
+    assert post == []
+
+
+async def test_care(hass, entry, freezer, post):
+    guard = hass.data[DOMAIN]
+    await guard.async_save_settings({**guard.settings, "notify": ["notify.chat"]})
+    assert [c["last"] for c in guard.care(KEY)] == [None, None]
+    assert guard.care_done(KEY, "filter", "2026-11-02") is None
+    care = guard.care(KEY)[0]
+    assert care["due"] == "2026-11-30" and care["late"]
+    guard.tubs[KEY]["max_gap"] = 200
+    freezer.tick(timedelta(days=1, hours=10))
+    await go(hass, freezer, 60)
+    assert any("filter cleaned" in m["message"] for m in post)
+    count = len(post)
+    freezer.tick(timedelta(hours=23))
+    await go(hass, freezer, 60)
+    assert not any("filter" in m["message"] for m in post[count:])
+    assert guard.care_done(KEY, "filter", None) == "2026-11-02"
+    guard.tubs[KEY]["care_filter"] = 0
+    assert [c["id"] for c in guard.care(KEY)] == ["change"]
+
+
+async def test_usual_time_and_warm_at(hass, entry, freezer):
+    guard = hass.data[DOMAIN]
+    row = {"tub": KEY, "kwh": 1, "own": 0, "cost": 0, "peak": 2000}
+    row |= {"temp_from": None, "temp_to": None}
+    for day in ("27", "28", "29"):
+        start, end = (f"2026-11-{day}T{h}:0{day[1]}:00+00:00" for h in (12, 14))
+        guard.log.append({**row, "id": day, "start": start, "end": end})
+        if day == "28":
+            assert guard.usual(KEY) is None
+    local = dt_util.as_local(dt_util.parse_datetime("2026-11-28T12:08:00+00:00"))
+    assert guard.usual(KEY) == f"{local:%H}:10"
+    heat = {"temperature": 38, "hvac_action": "heating"}
+    power(hass, 3000)
+    hass.states.async_set("climate.tub", "heat", {"current_temperature": 30, **heat})
+    await go(hass, freezer, 3600)
+    assert guard.snapshot()["tubs"][0]["warm_at"] is None
+    hass.states.async_set("climate.tub", "heat", {"current_temperature": 32, **heat})
+    await go(hass, freezer, 60)
+    left = (
+        dt_util.parse_datetime(guard.warm_at(KEY, guard.tubs[KEY])) - dt_util.utcnow()
+    )
+    assert timedelta(hours=2.8) < left < timedelta(hours=3.2)
+    power(hass, 9)
+    await go(hass, freezer, 180)
+    assert 1.8 < guard.mem[KEY]["rate"] < 2.2
+    assert guard.snapshot()["tubs"][0]["warm_at"] is None
+    assert hass.states.get("sensor.hot_tub_water_last_measured").state == "32.0"
+    assert float(hass.states.get("sensor.hot_tub_cost_this_month").state) > 0
 
 
 def test_versions_and_texts():

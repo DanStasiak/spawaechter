@@ -90,12 +90,50 @@ class CostSensor(TubEntity, SensorEntity):
         }
 
 
+class MonthSensor(TubEntity, SensorEntity):
+    """Money since the first of the month."""
+
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_state_class = SensorStateClass.TOTAL
+    _attr_suggested_display_precision = 2
+
+    def read(self, tub: dict[str, Any]) -> None:
+        """Unknown without a price."""
+        self._attr_native_unit_of_measurement = self.guard.hass.config.currency
+        self._attr_last_reset = dt_util.start_of_local_day(
+            dt_util.now().date().replace(day=1)
+        )
+        known = self.guard.price() is not None
+        days = dt_util.now().day
+        self._attr_native_value = (
+            round(self.guard.used(self.key, days)["cost"], 2) if known else None
+        )
+
+
+class WaterSensor(TubEntity, SensorEntity):
+    """The last water temperature. Many tubs only know it while the pump runs."""
+
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 1
+
+    def read(self, tub: dict[str, Any]) -> None:
+        """With the time it was seen."""
+        mem = self.guard.mem.get(self.key, {})
+        self._attr_native_unit_of_measurement = (
+            self.guard.hass.config.units.temperature_unit
+        )
+        self._attr_native_value = mem.get("temp")
+        # To the hour, to keep the history small
+        self._attr_extra_state_attributes = {"seen": (mem.get("temp_at") or "")[:13]}
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Four per tub."""
+    """Six per tub."""
     follow(
         hass,
         entry,
@@ -105,5 +143,7 @@ async def async_setup_entry(
             LastSensor(guard, key, "last_run"),
             EnergySensor(guard, key, "energy_today"),
             CostSensor(guard, key, "cost_today"),
+            MonthSensor(guard, key, "cost_month"),
+            WaterSensor(guard, key, "water"),
         ],
     )

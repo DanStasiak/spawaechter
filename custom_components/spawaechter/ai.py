@@ -6,7 +6,6 @@ import logging
 from datetime import timedelta
 from typing import Any
 
-from homeassistant.components.recorder import get_instance, statistics
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
@@ -48,37 +47,7 @@ def available(hass: HomeAssistant) -> bool:
     return hass.services.has_service("ai_task", "generate_data")
 
 
-async def _outside(hass: HomeAssistant, guard: Guard) -> dict[str, float]:
-    """The mean temperature outside of each day, if Home Assistant keeps it."""
-    entity = guard.settings["outside"]
-    if not entity:
-        return {}
-    try:
-        rows = await get_instance(hass).async_add_executor_job(
-            statistics.statistics_during_period,
-            hass,
-            dt_util.start_of_local_day() - timedelta(days=DAYS),
-            None,
-            {entity},
-            "day",
-            None,
-            {"mean"},
-        )
-    except Exception:  # noqa: BLE001 - only a bonus
-        _LOGGER.debug("No temperatures of the past", exc_info=True)
-        return {}
-    return {
-        dt_util.as_local(dt_util.utc_from_timestamp(r["start"])).date().isoformat(): r[
-            "mean"
-        ]
-        for r in rows.get(entity, [])
-        if r.get("mean") is not None
-    }
-
-
-def facts(
-    hass: HomeAssistant, guard: Guard, key: str, outside: dict[str, float]
-) -> str:
+def facts(hass: HomeAssistant, guard: Guard, key: str) -> str:
     """What the AI gets to know. Sums are worked out here, not by the AI."""
     tub, mem = guard.tubs[key], guard.mem.get(key, {})
     unit, money = hass.config.units.temperature_unit, hass.config.currency
@@ -146,8 +115,8 @@ def facts(
             text += ", own share not known"
         elif row["kwh"] > 0:
             text += f", {row['own'] / row['kwh']:.0%} own"
-        if name in outside:
-            text += f", {outside[name]:.1f} {unit}"
+        if name in guard.outs:
+            text += f", {guard.outs[name]:.1f} {unit}"
         lines.append(text)
     lines.append("Last runs of pump or heater:")
     runs = [r for r in guard.log if r["tub"] == key][-RUNS:]
@@ -180,7 +149,7 @@ async def async_ask(
         raise SpaError("not_found")
     if not available(hass):
         raise SpaError("no_ai", "No AI Task is set up in Home Assistant")
-    text = facts(hass, guard, key, await _outside(hass, guard))
+    text = facts(hass, guard, key)
     try:
         answer = await hass.services.async_call(
             "ai_task",

@@ -43,6 +43,12 @@ TUB = vol.Schema(
         vol.Optional("cold", default=7): _num(1, 100),
         vol.Optional("devices", default=list): _list(12),
         vol.Optional("extras", default=list): _list(20),
+        # One tap for each: resting and bathing
+        vol.Optional("temp_rest", default=None): vol.Any(None, _num(1, 110)),
+        vol.Optional("temp_bath", default=None): vol.Any(None, _num(1, 110)),
+        # Days between two cleanings of the filter and two changes of the water, 0: never
+        vol.Optional("care_filter", default=28): _num(0, 400),
+        vol.Optional("care_change", default=90): _num(0, 400),
         # Drained on purpose: nothing to warn about
         vol.Optional("empty", default=False): cv.boolean,
     }
@@ -70,6 +76,18 @@ SETTINGS = vol.Schema(
         vol.Optional("grid_flip", default=False): cv.boolean,
         vol.Optional("outside", default=""): _entity,
         vol.Optional("weather", default=""): _entity,
+        # Who gets the messages: notify entities or notify actions
+        vol.Optional("notify", default=list): vol.All(
+            cv.ensure_list,
+            [vol.All(str, vol.Match(r"^notify\.[a-z0-9_]+$"))],
+            lambda v: list(dict.fromkeys(v)),
+            vol.Length(max=5),
+        ),
+        vol.Optional("notify_clear", default=True): cv.boolean,
+        vol.Optional("remind", default=True): cv.boolean,
+        vol.Optional("remind_at", default="10:00"): vol.All(
+            str, vol.Match(r"^([01]\d|2[0-3]):[0-5]\d$")
+        ),
     }
 )
 

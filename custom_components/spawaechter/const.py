@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "spawaechter"
-VERSION = "0.1.3"
+VERSION = "0.2.0"
 STORAGE_VERSION = 1
 CONF_ADMIN_ONLY = "admin_only"
 URL_STATIC = "/spawaechter_static"
@@ -32,6 +32,10 @@ DEAD_AFTER = 15  # minutes without power
 SILENT_AFTER = 15  # minutes without a reading of the meter
 COLD_AFTER = 10  # minutes of cold water
 GONE_AFTER = 360  # minutes without an answer of the tub
+
+# A run must last this long to count for the frost guard: a short try warms no pipe.
+REAL_RUN = 10  # minutes
+CARE = {"filter": "care_filter", "change": "care_change"}
 
 MAX_TUBS = 10
 MAX_LOG = 3000

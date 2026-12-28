@@ -21,6 +21,9 @@
           "fair": "mdi:shield-half-full",
           "poor": "mdi:shield-alert"
         }
+      },
+      "cost_month": {
+        "default": "mdi:cash-multiple"
       }
     }
   }

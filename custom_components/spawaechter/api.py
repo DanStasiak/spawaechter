@@ -12,7 +12,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later
 
 from . import ai
-from .const import DOMAIN, LOG_SENT, PAGES, VERSION
+from .const import CARE, DOMAIN, LOG_SENT, PAGES, VERSION
 from .guard import Guard, SpaError
 
 GATHER = 0.5
@@ -122,6 +122,27 @@ async def ws_fault_seen(hass, guard, connection, msg):
     guard.fault_seen(msg["tub"])
 
 
+@_command("test_message", {vol.Required("targets"): [str]})
+async def ws_test_message(hass, guard, connection, msg):
+    """Try the messages before they are needed."""
+    return {"failed": await guard.async_test(msg["targets"])}
+
+
+@_command(
+    "care_done",
+    {
+        vol.Required("tub"): str,
+        vol.Required("kind"): vol.In(list(CARE)),
+        vol.Optional("day"): vol.Any(
+            None, vol.All(str, vol.Match(r"^\d{4}-\d\d-\d\d$"))
+        ),
+    },
+)
+async def ws_care_done(hass, guard, connection, msg):
+    """The filter is clean or the water is new."""
+    return {"before": guard.care_done(msg["tub"], msg["kind"], msg.get("day"))}
+
+
 @_command(
     "ask_ai", {vol.Required("tub"): str, vol.Optional("language"): vol.In(["en", "de"])}
 )
@@ -145,6 +166,8 @@ def async_register(hass: HomeAssistant) -> None:
         ws_delete_tub,
         ws_save_settings,
         ws_fault_seen,
+        ws_test_message,
+        ws_care_done,
         ws_ask_ai,
         ws_export,
     ):

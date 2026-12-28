@@ -3,6 +3,7 @@
      type: custom:spawaechter-card
      tub: Hot tub          # name or id; only needed with more than one tub
      title: Whirlpool      # another heading
+     compact: true         # one line, more only when something is wrong
      costs: false          # hide the costs
      ai: false             # hide the AI
      controls: false       # hide target temperature, heating mode and switches
@@ -14,7 +15,7 @@ const load = () => (ready ||= import(PANEL).then(({ SpawaechterPanel, FAM, esc }
   const CSS = `:host{display:block;min-height:0!important;background:none!important}:host .shell{container-type:inline-size;background:var(--surface);color:var(--ink);border-radius:var(--ha-card-border-radius,18px);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
 .top{display:flex;align-items:center;gap:14px;background:var(--band);color:#F6FAF2;padding:12px 16px}.top .face{width:46px;height:62px;object-fit:contain;flex:none}.top>div{flex:1;min-width:0}.top button.nm{border:0;background:none;color:inherit;padding:0;text-align:left;font:800 22px/1.15 var(--display);overflow-wrap:anywhere}.top button.nm:hover{text-decoration:underline}.top p{margin:4px 0 0;font-size:14.7px;color:var(--soft)}.top :focus-visible{outline-color:var(--hi)}.top .fbad{flex:none}
 .in2{padding:14px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.main{display:grid;grid-template-columns:minmax(120px,168px) minmax(0,1fr);gap:16px;align-items:center}.pic{width:100%;display:block}.pic .tt{font:800 25px var(--display);fill:#fff;paint-order:stroke;stroke:rgba(30,10,25,.45);stroke-width:3px}
-.facts{margin:0;display:grid;gap:7px}.facts div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:6px}.facts div:last-child{border:0;padding:0}.facts dt{color:var(--muted);font-size:14.4px}.facts dd{margin:0;font-weight:700;text-align:right}
+.facts{margin:0;display:grid;gap:7px}.facts div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:6px}.facts div:last-child{border:0;padding:0}.facts dt{color:var(--muted);font-size:14.4px}.facts dd{margin:0;font-weight:700;text-align:right;white-space:nowrap}.mini{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}.mini b{font-variant-numeric:tabular-nums}.mini span{color:var(--muted)}
 .cg{display:flex;flex-wrap:wrap;gap:8px}.cg button{border:0;background:var(--tint);border-radius:999px;padding:6px 14px 6px 8px;display:flex;align-items:center;gap:7px;font-weight:600;font-size:14.4px;min-height:38px}.cg .sico{width:20px;height:20px}
 .in2 .vals{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.in2 .val{padding:9px 12px}.in2 .val b{font-size:18px}.in2 h2{font-size:17.6px}.in2 .sum{gap:8px}.in2 .sum div{padding:9px 11px}.in2 .sum dd{font-size:19px}.fold{border:0;background:none;padding:10px 0;width:100%;text-align:left;font:700 16px var(--display);border-top:1px solid var(--line);display:flex;justify-content:space-between}.box{padding:18px 16px;color:var(--muted)}
 .tg{display:flex;align-items:center;justify-content:space-between;gap:12px}.tg .step b{font:800 21px var(--display)}
@@ -50,13 +51,15 @@ const load = () => (ready ||= import(PANEL).then(({ SpawaechterPanel, FAM, esc }
     }
     _card(t) {
       const s = this._s, c = this._c, w = c.controls !== false, fact = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`, devs = w ? this._devs(t) : "", ex = c.readings === false ? "" : this._extras(t);
-      const facts = [t.power != null && fact(this.t("v_power"), `${esc(this.w(t.power))}`), t.run ? fact(this.t("k_ran"), `${esc(this.t("since"))} ${this._clockt(t.run.start)}`) : t.last_run && fact(this.t("k_ran"), esc(this._ago(t.last_run))), s.outside != null && fact(this.t("f_outside"), esc(this.deg(s.outside))), s.price != null && fact(this.t("today"), this.money(t.used[1].cost)), !w && t.target != null && fact(this.t("v_target"), esc(this.deg(t.target)))].filter(Boolean).join("");
-      return `<div class="top">${this.face(t.level)}<div><button class="nm" data-a="open" data-id="${s.tubs.length > 1 ? esc(t.id) : ""}" title="${esc(this.t("c_open"))}">${esc(c.title || t.cfg.name)}</button><p aria-live="polite">${esc(this._say1(t))}</p></div>${this._badge(t.level)}</div>
+      const facts = [t.power != null && fact(this.t("v_power"), `${esc(this.w(t.power))}`), t.run && t.running ? fact(this.t("k_ran"), `${esc(this.t("since"))} ${this._clockt(t.run.start)}`) : t.last_run && fact(this.t("k_ran"), esc(this._ago(t.last_run))), s.outside != null && fact(this.t("f_outside"), esc(this.deg(s.outside))), s.price != null && fact(this.t("today"), this.money(t.used[1].cost)), !w && t.target != null && fact(this.t("v_target"), esc(this.deg(t.target)))].filter(Boolean).join("");
+      const top = `<div class="top">${this.face(t.level)}<div><button class="nm" data-a="open" data-id="${s.tubs.length > 1 ? esc(t.id) : ""}" title="${esc(this.t("c_open"))}">${esc(c.title || t.cfg.name)}</button><p aria-live="polite">${esc(this._say1(t))}</p></div>${this._badge(t.level)}</div>`, late = t.care.filter((x) => x.late);
+      if (c.compact) return `${top}<div class="in2">${t.warnings.length ? this._warns(t) : ""}<div class="mini">${t.temp == null ? "" : `<span>${esc(this.t("v_water"))} <b>${esc(this.deg(t.temp))}</b></span>`}${t.warm_at ? `<span>${esc(this.t("warmAt", `${this.n(t.target)}°`, this._clockt(t.warm_at)))}</span>` : t.target == null ? "" : `<span>${esc(this.t("v_target"))} <b>${esc(this.deg(t.target))}</b></span>`}<span>${esc(this.t("v_power"))} <b>${esc(this.w(t.power))}</b></span>${s.price == null ? "" : `<span>${esc(this.t("today"))} <b>${this.money(t.used[1].cost)}</b></span>`}${late.map((x) => `<span><b>${esc(this.t("c_" + x.id))}</b></span>`).join("")}</div></div>`;
+      return `${top}
         <div class="in2">${this._note ? `<div class="bar ${this._note[0] ? "bad" : ""}" role="status" style="margin:0">${esc(this._note[1])}</div>` : ""}${t.warnings.length ? this._warns(t) : ""}<div class="main">${tub(t, (v) => this.n(v), s)}<dl class="facts">${facts}</dl></div>
         ${t.cfg.empty ? "" : `<div class="cg" aria-label="${esc(this.t("guardT"))}">${this._checklist(t).map(([k, l, x]) => `<button data-a="tell" data-id="${k}" aria-pressed="${this._tell === k}" title="${esc(x)}">${FAM.icon[l] || FAM.icon.unknown}${esc(this.t(k === "k_fault" ? "c_msg" : k))}</button>`).join("")}</div>${this._tell ? `<p class="sm" style="margin:-4px 0 0" aria-live="polite">${esc(this._checklist(t).find((x) => x[0] === this._tell)?.[2] || "")}</p>` : ""}`}
         ${w && t.target != null ? `<div class="tg"><span>${esc(this.t("v_target"))}${t.heating ? ` <span class="muted">(${esc(this.t("heating"))})</span>` : ""}</span><div class="step"><button class="btn icon" data-a="colder" data-id="${esc(t.id)}" aria-label="${esc(this.t("colder"))}">−</button><b>${esc(this.n(t.target))}°</b><button class="btn icon" data-a="warmer" data-id="${esc(t.id)}" aria-label="${esc(this.t("warmer"))}">+</button></div></div>` : ""}
-        ${w ? this._modeBox(t) : ""}
-        ${c.costs === false ? "" : `<div>${this._costs(t, 170, true)}${c.ai === false ? "" : this._aiBox(t)}</div>`}
+        ${w ? `${this._presets(t)}${this._modeBox(t)}` : ""}${late.length ? `<div>${this._care({ ...t, care: late })}</div>` : ""}
+        ${c.costs === false ? "" : `<div>${this._costs(t, 170, true)}${c.ai === false ? "" : this._aiBox(t, true)}</div>`}
         ${devs || ex ? `<div><button class="fold" data-a="fold" aria-expanded="${!!this._fold}">${esc(this.t(devs ? "devs" : "more_s"))}<span aria-hidden="true">${this._fold ? "−" : "+"}</span></button>${this._fold ? `${devs}${ex ? `<div class="vals" style="margin-top:10px">${ex}</div>` : ""}` : ""}</div>` : ""}</div>`;
     }
     async _click(e) {
@@ -77,22 +80,22 @@ class SpawaechterCard extends HTMLElement {
     load().then(() => { if (this._v) return; const v = document.createElement("spawaechter-card-view"); v.config = this._c || {}; if (this._h) v.hass = this._h; this._v = v; this.replaceChildren(v); })
       .catch(() => { ready = null; this.textContent = "Spawächter"; });
   }
-  getCardSize() { return this._c?.costs === false ? 6 : 11; }
+  getCardSize() { return this._c?.compact ? 3 : this._c?.costs === false ? 6 : 11; }
   getGridOptions() { return { columns: 12, rows: "auto", min_columns: 6 }; }
   static getStubConfig() { return {}; }
   static getConfigElement() { return document.createElement("spawaechter-card-editor"); }
 }
 
-const ED = { tub: ["Tub", "Whirlpool"], title: ["Heading", "Überschrift"], costs: ["Show the costs", "Kosten zeigen"], ai: ["Show the AI", "KI zeigen"], controls: ["Show target temperature and switches", "Zieltemperatur und Schalter zeigen"], readings: ["Show more sensors", "Weitere Sensoren zeigen"], language: ["Language", "Sprache"] };
+const ED = { compact: ["Small: one line", "Klein: eine Zeile"], tub: ["Tub", "Whirlpool"], title: ["Heading", "Überschrift"], costs: ["Show the costs", "Kosten zeigen"], ai: ["Show the AI", "KI zeigen"], controls: ["Show target temperature and switches", "Zieltemperatur und Schalter zeigen"], readings: ["Show more sensors", "Weitere Sensoren zeigen"], language: ["Language", "Sprache"] };
 class SpawaechterCardEditor extends HTMLElement {
   setConfig(c) { this._c = c; this._draw(); }
   set hass(h) { this._h = h; this._draw(); }
   _draw() {
     if (!this._h || !this._c) return; const L = /^de/.test(this._h.language || "") ? 1 : 0, tubs = Object.values(this._h.states).filter((s) => s.attributes.guardian === "spawaechter").map((s) => ({ value: s.attributes.tub, label: s.attributes.tub_name }));
     let f = this.firstChild;
-    if (!f) { f = document.createElement("ha-form"); f.addEventListener("value-changed", (e) => { const v = { ...e.detail.value }; for (const k of ["tub", "title", "language"]) if (!v[k]) delete v[k]; for (const k of ["costs", "ai", "readings", "controls"]) if (v[k] !== false) delete v[k]; this._c = v; this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: v }, bubbles: true, composed: true })); }); this.append(f); }
+    if (!f) { f = document.createElement("ha-form"); f.addEventListener("value-changed", (e) => { const v = { ...e.detail.value }; for (const k of ["tub", "title", "language"]) if (!v[k]) delete v[k]; for (const k of ["costs", "ai", "readings", "controls"]) if (v[k] !== false) delete v[k]; if (!v.compact) delete v.compact; this._c = v; this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: v }, bubbles: true, composed: true })); }); this.append(f); }
     f.hass = this._h; f.computeLabel = (s) => ED[s.name]?.[L] || s.name; f.data = { costs: true, ai: true, readings: true, controls: true, ...this._c };
-    f.schema = [...(tubs.length > 1 ? [{ name: "tub", selector: { select: { mode: "dropdown", options: tubs, custom_value: true } } }] : []), { name: "title", selector: { text: {} } }, ...["costs", "ai", "controls", "readings"].map((name) => ({ name, selector: { boolean: {} } })), { name: "language", selector: { select: { mode: "dropdown", options: [{ value: "en", label: "English" }, { value: "de", label: "Deutsch" }] } } }];
+    f.schema = [...(tubs.length > 1 ? [{ name: "tub", selector: { select: { mode: "dropdown", options: tubs, custom_value: true } } }] : []), { name: "title", selector: { text: {} } }, { name: "compact", selector: { boolean: {} } }, ...["costs", "ai", "controls", "readings"].map((name) => ({ name, selector: { boolean: {} } })), { name: "language", selector: { select: { mode: "dropdown", options: [{ value: "en", label: "English" }, { value: "de", label: "Deutsch" }] } } }];
   }
 }
 /* Home Assistant replaces the list of elements while it starts. What was defined before is forgotten, so wait for it. */
