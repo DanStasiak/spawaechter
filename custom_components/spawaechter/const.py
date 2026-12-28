@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "spawaechter"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 STORAGE_VERSION = 1
 CONF_ADMIN_ONLY = "admin_only"
 URL_STATIC = "/spawaechter_static"

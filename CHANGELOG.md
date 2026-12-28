@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+- **The first regular version.** Spawächter leaves the test phase and joins [Blattwächter](https://github.com/DanStasiak/blattwaechter), [Wasserwächter](https://github.com/DanStasiak/wasserwaechter) and [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha). Their bar takes you here once they are up to date.
+- A temperature and its unit always stay on one line.
+- DE: **Die erste reguläre Version.** Spawächter verlässt die Testphase und gehört jetzt zu [Blattwächter](https://github.com/DanStasiak/blattwaechter), [Wasserwächter](https://github.com/DanStasiak/wasserwaechter) und [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha). Deren Leiste bringt dich hierher, sobald sie aktuell sind.
+- DE: Temperatur und Einheit bleiben immer in einer Zeile.
+
 ## 0.2.0
 - Messages straight from Spawächter to a phone, WhatsApp or e-mail: once for each thing, a daily reminder while it is open, and one when all is well again. With a test button.
 - A short try of the pump no longer counts as its daily run. Only a run of 10 minutes or more calms the frost guard.
