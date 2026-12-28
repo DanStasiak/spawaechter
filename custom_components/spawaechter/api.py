@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later
 
+from . import ai
 from .const import DOMAIN, LOG_SENT, PAGES, VERSION
 from .guard import Guard, SpaError
 
@@ -65,7 +66,9 @@ async def ws_subscribe(hass, guard, connection, msg):
         if (guard := hass.data.get(DOMAIN)) is None:
             return
         data = guard.snapshot()
-        data.update(version=VERSION, can_write=connection.user.is_admin)
+        data.update(
+            version=VERSION, can_write=connection.user.is_admin, ai=ai.available(hass)
+        )
         if waiting["log"]:
             data["log"] = guard.log[-LOG_SENT:]
         waiting["log"] = False
@@ -119,6 +122,14 @@ async def ws_fault_seen(hass, guard, connection, msg):
     guard.fault_seen(msg["tub"])
 
 
+@_command(
+    "ask_ai", {vol.Required("tub"): str, vol.Optional("language"): vol.In(["en", "de"])}
+)
+async def ws_ask_ai(hass, guard, connection, msg):
+    """Why it costs what it costs."""
+    return await ai.async_ask(hass, guard, msg["tub"], msg.get("language"))
+
+
 @_command("export")
 async def ws_export(hass, guard, connection, msg):
     """Tubs, settings, costs and log."""
@@ -134,6 +145,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_delete_tub,
         ws_save_settings,
         ws_fault_seen,
+        ws_ask_ai,
         ws_export,
     ):
         websocket_api.async_register_command(hass, command)

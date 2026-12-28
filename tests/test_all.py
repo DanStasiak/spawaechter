@@ -303,6 +303,40 @@ async def test_diagnostics_have_no_names(hass, entry):
     assert "Hot tub" not in text and "sensor.tub_power" not in text
 
 
+async def test_ai(hass, entry, freezer):
+    from homeassistant.core import SupportsResponse
+
+    from custom_components.spawaechter import ai
+
+    guard, asked = hass.data[DOMAIN], {}
+    with pytest.raises(SpaError) as err:
+        await ai.async_ask(hass, guard, KEY)
+    assert err.value.code == "no_ai"
+    answer = {"text": " Heating. ", "tip": ""}
+
+    async def generate(call):
+        asked.update(call.data)
+        return {"data": answer}
+
+    hass.services.async_register(
+        "ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY
+    )
+    power(hass, 2000)
+    await go(hass, freezer, 5 * 60)
+    power(hass, 9)
+    await go(hass, freezer, 24 * 3600)
+    got = await ai.async_ask(hass, guard, KEY, "de")
+    assert got["text"] == "Heating." and guard.snapshot()["tubs"][0]["ai"] == got
+    text = asked["instructions"]
+    assert "language: German" in text and "Price per kWh from the grid: 0.3 " in text
+    assert "about 0.22 kWh a day" in text and "Average per day, last 7 days" in text
+    assert "75% own" in text and "sensor." not in text
+    answer["text"] = ""
+    with pytest.raises(SpaError) as err:
+        await ai.async_ask(hass, guard, KEY)
+    assert err.value.code == "ai_failed"
+
+
 def test_versions_and_texts():
     manifest = json.loads((ROOT / "manifest.json").read_text())
     assert manifest["version"] == VERSION
@@ -327,5 +361,13 @@ def test_page_knows_every_warning_and_error():
     page = (ROOT / "frontend/panel.js").read_text()
     for name in WARNINGS:
         assert re.search(rf"^  {name}: \[\[", page, re.M), name
-    for code in ("dead_run", "nothing_linked", "invalid", "not_found", "too_many"):
+    for code in (
+        "no_ai",
+        "ai_failed",
+        "dead_run",
+        "nothing_linked",
+        "invalid",
+        "not_found",
+        "too_many",
+    ):
         assert re.search(rf"\b{code}: \[", page), code

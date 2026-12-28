@@ -131,6 +131,7 @@ class Guard:
         self._since: dict[tuple[str, str], datetime] = {}
         self._beat: dict[str, datetime | None] = {}
         self._stuck: set[str] = set()
+        self._begin: dict[str, dict[str, Any]] = {}
         self._dirty = False
         self._saved = dt_util.utcnow()
         self._listeners: list[Callable[[bool], None]] = []
@@ -479,17 +480,22 @@ class Guard:
         row = self.open_run(key)
         if watts is not None and watts >= tub["run_w"]:
             self._since.pop((key, "quiet"), None)
+            if (key, "busy") not in self._since:
+                # What the first minute uses belongs to the run as well.
+                self._begin[key] = dict(self._today(key))
             since = self._since.setdefault((key, "busy"), now)
             if row is None and now - since >= SETTLE:
-                seconds = (now - since).total_seconds()
+                begin, today = self._begin.get(key, {}), self._today(key)
+                first = {
+                    k: max(0.0, today[k] - begin.get(k, today[k]))
+                    for k in ("kwh", "own", "cost")
+                }
                 row = {
                     "id": secrets.token_hex(4),
                     "tub": key,
                     "start": since.isoformat(),
                     "end": None,
-                    "kwh": 0.0 if tub["energy"] else watts * seconds / 3.6e6,
-                    "own": 0.0,
-                    "cost": 0.0,
+                    **first,
                     "peak": watts,
                     "temp_from": None,
                     "temp_to": None,
@@ -813,6 +819,7 @@ class Guard:
                     ],
                     "last_run": mem.get("last_run"),
                     "fault": mem.get("fault"),
+                    "ai": mem.get("ai"),
                     "days": self.days.get(key, {}),
                     "used": {str(n): self.used(key, n) for n in (1, 7, 30)},
                 }

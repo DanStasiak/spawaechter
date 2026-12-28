@@ -12,8 +12,9 @@
 - **Frostwächter.** Hat der Whirlpool Strom? Lief die Pumpe heute? Ist das Wasser warm genug? Meldet er eine Störung? Stimmt etwas nicht, siehst du es sofort, und bei Frost zählt es mehr.
 - **Was er kostet.** Heute, 7 Tage, 30 Tage, und jeder Tag und Monat als Balken. Mit einem Sensor für den Netzbezug zeigt er auch, wie viel deine Sonne oder Batterie deckt.
 - **Jeder Lauf im Protokoll.** Wann Pumpe und Heizung liefen, wie lange, wie warm das Wasser wurde und was es gekostet hat.
+- **Frag die KI, warum (freiwillig).** Mit einem [AI Task](https://www.home-assistant.io/integrations/ai_task/) in Home Assistant erklärt ein Knopf, was die Kosten treibt, und nennt die eine Änderung, die am meisten spart. Sie wird nur gefragt, wenn du tippst, und die letzte Antwort bleibt stehen.
 - **Eine Karte für deine Dashboards** mit allem auf einem Panel.
-- Deutsch und Englisch, hell und dunkel, Handy und Computer. Keine Cloud, kein Konto.
+- Deutsch und Englisch, hell und dunkel, Handy und Computer. Keine Cloud, kein Konto, außer du fragst deine eigene KI.
 
 Er passt nur auf und warnt. Er schaltet den Whirlpool nie von selbst ein oder aus.
 
@@ -38,6 +39,7 @@ type: custom:spawaechter-card
 # tub: Whirlpool      # nur bei mehreren Whirlpools nötig
 # title: Whirlpool
 # costs: false        # Kosten ausblenden
+# ai: false           # KI ausblenden
 # controls: false     # Zieltemperatur, Heizmodus und Schalter ausblenden
 # readings: false     # weitere Sensoren ausblenden
 # language: de
@@ -59,6 +61,7 @@ type: custom:spawaechter-card
 
 ## Gut zu wissen
 - Ist Home Assistant oder dein Internet aus, kann dich niemand warnen. Lass den Frostschutz des Whirlpools selbst eingeschaltet.
+- Wenn du die KI fragst, gehen Einstellungen, Kosten und Läufe des Whirlpools und die Außentemperaturen an die KI, die du gewählt hast, und dieser Dienst kann dafür Geld verlangen. Sie rät nur und kann sich irren.
 - Er beurteilt nicht die Wasserqualität. Für Chlor und pH-Wert gilt das Etikett deines Mittels.
 - Viele Whirlpools messen das Wasser nur, während die Pumpe läuft. Dann siehst du den letzten Wert und wie alt er ist.
 

@@ -12,8 +12,9 @@
 - **Frost guard.** Does the tub have power? Did the pump run today? Is the water warm enough? Does the tub report a fault? If one answer is no, you see it at once, and it counts more while it freezes outside.
 - **What it costs.** Today, 7 days, 30 days, and every day and month as a bar. With a sensor for grid power it also shows how much your sun or battery covers.
 - **Every run in a log.** When pump and heater ran, for how long, how warm the water got and what it cost.
+- **Ask the AI why (optional).** With an [AI Task](https://www.home-assistant.io/integrations/ai_task/) in Home Assistant, a button explains what drives the costs and names the one change that saves the most. It is asked only when you tap, and the last answer is kept.
 - **A card for your dashboards** with everything on one panel.
-- English and German, light and dark, phone and desktop. No cloud, no account.
+- English and German, light and dark, phone and desktop. No cloud, no account, unless you ask your own AI.
 
 It only watches and warns. It never switches the tub on or off on its own.
 
@@ -38,6 +39,7 @@ type: custom:spawaechter-card
 # tub: Hot tub        # only needed with more than one tub
 # title: Whirlpool
 # costs: false        # hide the costs
+# ai: false           # hide the AI
 # controls: false     # hide target temperature, heating mode and switches
 # readings: false     # hide the extra sensors
 # language: de
@@ -59,6 +61,7 @@ type: custom:spawaechter-card
 
 ## Good to know
 - If Home Assistant or your internet is off, nobody can warn you. Keep the frost protection of the tub itself switched on.
+- When you ask the AI, the settings, costs and runs of the tub and the temperatures outside go to the AI you chose, and that service may charge for it. It only advises and can be wrong.
 - It does not judge the water quality. For chlorine and pH follow the label of your product.
 - Many tubs only measure the water while the pump runs. Then you see the last value and how old it is.
 

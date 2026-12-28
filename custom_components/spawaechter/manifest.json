@@ -2,6 +2,7 @@
   "domain": "spawaechter",
   "name": "Spawächter",
   "after_dependencies": [
+    "ai_task",
     "energy",
     "weather"
   ],
@@ -21,5 +22,5 @@
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/DanStasiak/spawaechter/issues",
   "single_config_entry": true,
-  "version": "0.1.2"
+  "version": "0.1.3"
 }

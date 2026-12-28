@@ -4,6 +4,7 @@
      tub: Hot tub          # name or id; only needed with more than one tub
      title: Whirlpool      # another heading
      costs: false          # hide the costs
+     ai: false             # hide the AI
      controls: false       # hide target temperature, heating mode and switches
      readings: false       # hide the extra sensors
      language: de          # de or en; left out: as in the app */
@@ -55,7 +56,7 @@ const load = () => (ready ||= import(PANEL).then(({ SpawaechterPanel, FAM, esc }
         ${t.cfg.empty ? "" : `<div class="cg" aria-label="${esc(this.t("guardT"))}">${this._checklist(t).map(([k, l, x]) => `<button data-a="tell" data-id="${k}" aria-pressed="${this._tell === k}" title="${esc(x)}">${FAM.icon[l] || FAM.icon.unknown}${esc(this.t(k === "k_fault" ? "c_msg" : k))}</button>`).join("")}</div>${this._tell ? `<p class="sm" style="margin:-4px 0 0" aria-live="polite">${esc(this._checklist(t).find((x) => x[0] === this._tell)?.[2] || "")}</p>` : ""}`}
         ${w && t.target != null ? `<div class="tg"><span>${esc(this.t("v_target"))}${t.heating ? ` <span class="muted">(${esc(this.t("heating"))})</span>` : ""}</span><div class="step"><button class="btn icon" data-a="colder" data-id="${esc(t.id)}" aria-label="${esc(this.t("colder"))}">−</button><b>${esc(this.n(t.target))}°</b><button class="btn icon" data-a="warmer" data-id="${esc(t.id)}" aria-label="${esc(this.t("warmer"))}">+</button></div></div>` : ""}
         ${w ? this._modeBox(t) : ""}
-        ${c.costs === false ? "" : `<div>${this._costs(t, 170, true)}</div>`}
+        ${c.costs === false ? "" : `<div>${this._costs(t, 170, true)}${c.ai === false ? "" : this._aiBox(t)}</div>`}
         ${devs || ex ? `<div><button class="fold" data-a="fold" aria-expanded="${!!this._fold}">${esc(this.t(devs ? "devs" : "more_s"))}<span aria-hidden="true">${this._fold ? "−" : "+"}</span></button>${this._fold ? `${devs}${ex ? `<div class="vals" style="margin-top:10px">${ex}</div>` : ""}` : ""}</div>` : ""}</div>`;
     }
     async _click(e) {
@@ -82,16 +83,16 @@ class SpawaechterCard extends HTMLElement {
   static getConfigElement() { return document.createElement("spawaechter-card-editor"); }
 }
 
-const ED = { tub: ["Tub", "Whirlpool"], title: ["Heading", "Überschrift"], costs: ["Show the costs", "Kosten zeigen"], controls: ["Show target temperature and switches", "Zieltemperatur und Schalter zeigen"], readings: ["Show more sensors", "Weitere Sensoren zeigen"], language: ["Language", "Sprache"] };
+const ED = { tub: ["Tub", "Whirlpool"], title: ["Heading", "Überschrift"], costs: ["Show the costs", "Kosten zeigen"], ai: ["Show the AI", "KI zeigen"], controls: ["Show target temperature and switches", "Zieltemperatur und Schalter zeigen"], readings: ["Show more sensors", "Weitere Sensoren zeigen"], language: ["Language", "Sprache"] };
 class SpawaechterCardEditor extends HTMLElement {
   setConfig(c) { this._c = c; this._draw(); }
   set hass(h) { this._h = h; this._draw(); }
   _draw() {
     if (!this._h || !this._c) return; const L = /^de/.test(this._h.language || "") ? 1 : 0, tubs = Object.values(this._h.states).filter((s) => s.attributes.guardian === "spawaechter").map((s) => ({ value: s.attributes.tub, label: s.attributes.tub_name }));
     let f = this.firstChild;
-    if (!f) { f = document.createElement("ha-form"); f.addEventListener("value-changed", (e) => { const v = { ...e.detail.value }; for (const k of ["tub", "title", "language"]) if (!v[k]) delete v[k]; for (const k of ["costs", "readings", "controls"]) if (v[k] !== false) delete v[k]; this._c = v; this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: v }, bubbles: true, composed: true })); }); this.append(f); }
-    f.hass = this._h; f.computeLabel = (s) => ED[s.name]?.[L] || s.name; f.data = { costs: true, readings: true, controls: true, ...this._c };
-    f.schema = [...(tubs.length > 1 ? [{ name: "tub", selector: { select: { mode: "dropdown", options: tubs, custom_value: true } } }] : []), { name: "title", selector: { text: {} } }, ...["costs", "controls", "readings"].map((name) => ({ name, selector: { boolean: {} } })), { name: "language", selector: { select: { mode: "dropdown", options: [{ value: "en", label: "English" }, { value: "de", label: "Deutsch" }] } } }];
+    if (!f) { f = document.createElement("ha-form"); f.addEventListener("value-changed", (e) => { const v = { ...e.detail.value }; for (const k of ["tub", "title", "language"]) if (!v[k]) delete v[k]; for (const k of ["costs", "ai", "readings", "controls"]) if (v[k] !== false) delete v[k]; this._c = v; this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: v }, bubbles: true, composed: true })); }); this.append(f); }
+    f.hass = this._h; f.computeLabel = (s) => ED[s.name]?.[L] || s.name; f.data = { costs: true, ai: true, readings: true, controls: true, ...this._c };
+    f.schema = [...(tubs.length > 1 ? [{ name: "tub", selector: { select: { mode: "dropdown", options: tubs, custom_value: true } } }] : []), { name: "title", selector: { text: {} } }, ...["costs", "ai", "controls", "readings"].map((name) => ({ name, selector: { boolean: {} } })), { name: "language", selector: { select: { mode: "dropdown", options: [{ value: "en", label: "English" }, { value: "de", label: "Deutsch" }] } } }];
   }
 }
 /* Home Assistant replaces the list of elements while it starts. What was defined before is forgotten, so wait for it. */

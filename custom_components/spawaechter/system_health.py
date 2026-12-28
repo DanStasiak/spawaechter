@@ -7,6 +7,7 @@ from typing import Any
 from homeassistant.components import system_health
 from homeassistant.core import HomeAssistant, callback
 
+from . import ai
 from .const import DOMAIN, VERSION
 
 
@@ -19,7 +20,7 @@ def async_register(
 
 
 async def _info(hass: HomeAssistant) -> dict[str, Any]:
-    info: dict[str, Any] = {"version": VERSION}
+    info: dict[str, Any] = {"version": VERSION, "ai_task": ai.available(hass)}
     if guard := hass.data.get(DOMAIN):
         info["tubs"] = len(guard.tubs)
         info["tubs_with_warnings"] = sum(bool(w) for w in guard.warnings.values())
