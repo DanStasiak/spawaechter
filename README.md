@@ -38,7 +38,7 @@ type: custom:spawaechter-card
 # tub: Hot tub        # only needed with more than one tub
 # title: Whirlpool
 # costs: false        # hide the costs
-# controls: false     # hide target temperature and switches
+# controls: false     # hide target temperature, heating mode and switches
 # readings: false     # hide the extra sensors
 # language: de
 ```

@@ -38,7 +38,7 @@ type: custom:spawaechter-card
 # tub: Whirlpool      # nur bei mehreren Whirlpools nötig
 # title: Whirlpool
 # costs: false        # Kosten ausblenden
-# controls: false     # Zieltemperatur und Schalter ausblenden
+# controls: false     # Zieltemperatur, Heizmodus und Schalter ausblenden
 # readings: false     # weitere Sensoren ausblenden
 # language: de
 ```

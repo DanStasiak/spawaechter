@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+- Switch the heating mode of the tub, on the page and in the card, with a sentence on what each mode does.
+- DE: Heizmodus des Whirlpools umschalten, auf der Seite und in der Karte, mit einem Satz, was jeder Modus macht.
+
 ## 0.1.1
 - Price and all other numbers can be typed with a comma or a point.
 - The title of a form no longer hides behind the camera of the phone.

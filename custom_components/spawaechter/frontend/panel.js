@@ -192,6 +192,8 @@ const WARN = {
 /* The messages of Balboa tubs. Others are shown as they come. */
 const FAULT = { on: ["fault", "Störung"], flow_failed: ["no water flow", "kein Wasserdurchfluss"], low_flow: ["low water flow, often a dirty filter", "wenig Durchfluss, oft ein schmutziger Filter"], heater_dry: ["heater dry", "Heizung trocken"], heater_may_be_dry: ["heater may be dry", "Heizung vielleicht trocken"], heater_too_hot: ["heater too hot", "Heizung zu heiß"], water_too_hot: ["water too hot", "Wasser zu heiß"], hot_fault: ["overheating", "Überhitzung"], pump_stuck: ["pump stuck on", "Pumpe schaltet nicht ab"], sensor_a_fault: ["sensor A broken", "Fühler A defekt"], sensor_b_fault: ["sensor B broken", "Fühler B defekt"], sensor_out_of_sync: ["the sensors disagree", "die Fühler widersprechen sich"], service_sensor_sync: ["the sensors disagree, call service", "die Fühler widersprechen sich, Kundendienst rufen"], memory_failure: ["memory failure", "Speicherfehler"], settings_reset: ["settings were reset, check the target temperature", "Einstellungen zurückgesetzt, prüfe die Zieltemperatur"], gfci_test_failed: ["the residual current test failed", "der FI-Test schlug fehl"] };
 const CODE = {
+  modeT: ["Heating mode", "Heizmodus"], m_ready: ["Always ready", "Immer bereit"], m_rest: ["Resting", "Ruhe"], m_heat: ["Heat", "Heizen"], m_off: ["Off", "Aus"], m_auto: ["Automatic", "Automatik"], m_heat_cool: ["Heat and cool", "Heizen und kühlen"], m_cool: ["Cool", "Kühlen"],
+  mx_ready: ["Keeps the target temperature around the clock.", "Hält die Zieltemperatur rund um die Uhr."], mx_rest: ["Heats only during the filter times and saves power.", "Heizt nur während der Filterzeiten und spart Strom."], mx_ready_in_rest: ["Resting, but somebody used the tub. It keeps warm for about an hour.", "Ruhe, aber jemand hat den Whirlpool benutzt. Er hält etwa eine Stunde warm."], mx_offfrost: ["It is close to freezing. Check in the manual whether your tub still protects itself when it is off.", "Es ist nahe am Gefrierpunkt. Sieh in der Anleitung nach, ob dein Whirlpool sich auch ausgeschaltet vor Frost schützt."],
   numRange: ["Enter a number from {a} to {b}.", "Gib eine Zahl von {a} bis {b} ein."], numWhole: ["Enter a whole number from {a} to {b}.", "Gib eine ganze Zahl von {a} bis {b} ein."],
   dead_run: ["No power below must be smaller than Runs from.", "Kein Strom unter muss kleiner sein als Läuft ab."], nothing_linked: ["Choose at least the power meter or the tub itself.", "Wähle mindestens den Leistungsmesser oder den Whirlpool selbst."], invalid: ["Something in the form does not fit: {a}", "Etwas im Formular passt nicht: {a}"], not_found: ["This tub no longer exists.", "Diesen Whirlpool gibt es nicht mehr."], too_many: ["There is no room for more tubs.", "Für weitere Whirlpools ist kein Platz."],
   unauthorized: ["Only administrators can do that.", "Das können nur Administratoren."], not_ready: ["Spawächter is not ready yet.", "Spawächter ist noch nicht bereit."], device_error: ["That did not work.", "Das hat nicht geklappt."],
@@ -240,7 +242,7 @@ details{border-top:1px solid var(--line)}summary{padding:12px 0;font-weight:700;
 .checks{list-style:none;margin:0;padding:0}.checks li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:start}.checks li:first-child{border:0;padding-top:2px}.checks .sico{width:26px;height:26px}.checks b{display:block;font:700 16.5px var(--display)}.checks span{color:var(--muted);font-size:14.7px}
 .wrap dl.sum,.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}.sum div{background:var(--tint);border-radius:14px;padding:10px 14px}.wrap .sum dt,.sum dt{font-size:13.6px;color:var(--muted);text-align:left}.wrap .sum dd,.sum dd{margin:0;text-align:left;font:800 24px/1.2 var(--display);font-variant-numeric:tabular-nums}.sum small{display:block;font:500 13.1px var(--body);color:var(--muted)}
 .leg{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:8px 0 0}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}svg.bars{display:block;width:100%;height:200px;touch-action:pan-y}svg.bars text{font-size:12px;fill:var(--muted)}svg.bars g.b:hover rect.h,svg.bars g.b:focus rect.h{opacity:.1}svg.bars g.b{outline:none}
-.step{display:flex;align-items:center;gap:6px}.step b{min-width:70px;text-align:center}.val .btn.icon{background:var(--surface);flex:none}.val .step{justify-content:space-between}.val .step b{min-width:0;font-size:22px}.val .step{gap:2px}.dev{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.dev:first-child{border:0}.dev button.cl{border:0;background:none;padding:0;text-align:left;flex:1;min-width:0;overflow-wrap:anywhere}
+.step{display:flex;align-items:center;gap:6px}.step b{min-width:70px;text-align:center}.val .btn.icon{background:var(--surface);flex:none}.val .step{justify-content:space-between}.val .step b{min-width:0;font-size:22px}.val .step{gap:2px}.mode{display:flex;flex-direction:column;gap:6px}.mode .ch{margin:0}.mode p{margin:0}.vals+.mode{margin-top:14px}.dev{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.dev:first-child{border:0}.dev button.cl{border:0;background:none;padding:0;text-align:left;flex:1;min-width:0;overflow-wrap:anywhere}
 @media(max-width:480px){.sum dd,.wrap .sum dd{font-size:19px}.sum div{padding:9px 10px}}`;
 
 class SpawaechterPanel extends HTMLElement {
@@ -332,7 +334,7 @@ class SpawaechterPanel extends HTMLElement {
     const devs = this._devs(t), ex = this._extras(t);
     return this._head(t.level, t.cfg.name, this._say1(t), acts, tally, true) + `<div class="cols">${t.warnings.length ? `<section class="card wide"><h2>${esc(this.t("donow"))}</h2>${this._warns(t)}</section>` : ""}
       <section class="card"><h2>${esc(this.t("guardT"))}</h2>${this._frost()}${this._checks(t)}<p class="sm muted" style="margin:10px 0 0">${esc(this.t("guardN"))}</p></section>
-      <section class="card"><h2>${esc(this.t("nowT"))}</h2><div class="vals">${this._vals(t)}</div>${devs ? `<h3>${esc(this.t("devs"))}</h3>${devs}` : ""}${ex ? `<h3>${esc(this.t("more_s"))}</h3><div class="vals">${ex}</div>` : ""}</section>
+      <section class="card"><h2>${esc(this.t("nowT"))}</h2><div class="vals">${this._vals(t)}</div>${this._modeBox(t)}${devs ? `<h3>${esc(this.t("devs"))}</h3>${devs}` : ""}${ex ? `<h3>${esc(this.t("more_s"))}</h3><div class="vals">${ex}</div>` : ""}</section>
       <section class="card wide">${this._costs(t, 200)}</section>
       <section class="card wide"><h2>${esc(this.t("logT"))}</h2>${this._logList(t)}</section></div>`;
   }
@@ -367,6 +369,22 @@ class SpawaechterPanel extends HTMLElement {
     if (c.power) h.push(this._val(this.t("v_power"), esc(this.w(t.power)), t.power == null ? "" : this.t(t.running ? "running" : "rest") + (t.running && this._s.settings.grid ? `, ${this.t("ownPct", this.n(t.own_share * 100, 0))}` : ""), c.power));
     if (t.run) h.push(this._val(this.t("v_run"), this._s.price == null ? `${this.n(t.run.kwh, 2)} kWh` : this.money(t.run.cost), `${this._dur(t.run.start)}, ${this.n(t.run.kwh, 1)} kWh`));
     return h.join("");
+  }
+  /* Balboa tubs (preset ready and rest) report resting as "off". Off would be wrong there: they still heat at the filter times. */
+  _modes(t) {
+    const s = this._hass.states[t.cfg.climate], a = s?.attributes || {}; if (!s || ["unavailable", "unknown"].includes(s.state)) return null;
+    const p = a.preset_modes || [], preset = p.includes("ready") && p.includes("rest"), list = preset ? ["ready", "rest"] : a.hvac_modes || []; if (list.length < 2) return null;
+    const real = preset ? a.preset_mode : s.state; if (this._mode?.id === t.id && this._mode.m === real) this._mode = null; const want = this._mode?.id === t.id ? this._mode.m : real;
+    return { preset, list, now: want, on: want === "ready_in_rest" ? "rest" : want };
+  }
+  _modeBox(t) {
+    const m = this._modes(t); if (!m) return ""; const x = m.now === "off" ? (this._s.freezing ? "mx_offfrost" : "") : "mx_" + m.now, say = (k, d) => { const v = this.t(k); return v === k ? d : v; }, name = (k) => say("m_" + k, k.replace(/_/g, " ")), hint = x && say(x, "");
+    return `<div class="mode"><div class="ch"><span>${esc(this.t("modeT"))}</span><div class="seg" role="group" aria-label="${esc(this.t("modeT"))}">${m.list.map((k) => `<button data-a="mode" data-id="${esc(k)}" data-tub="${esc(t.id)}" aria-pressed="${k === m.on}">${esc(name(k))}</button>`).join("")}</div></div>${hint ? `<p class="sm muted" aria-live="polite">${esc(hint)}</p>` : ""}</div>`;
+  }
+  async _setMode(id, k) {
+    const t = this._s.tubs.find((x) => x.id === id), m = t && this._modes(t); if (!m || m.now === k) return;
+    this._mode = { id, m: k }; this._render(); clearTimeout(this._mt); this._mt = setTimeout(() => { this._mode = null; this._render(); }, 15000);
+    try { await this._hass.callService("climate", m.preset ? "set_preset_mode" : "set_hvac_mode", { entity_id: t.cfg.climate, [m.preset ? "preset_mode" : "hvac_mode"]: k }); } catch (x) { clearTimeout(this._mt); this._mode = null; this._flash(true, this._err(x)); }
   }
   _devs(t) { return t.cfg.devices.map((e) => { const s = this._hass.states[e], on = s && !["off", "unavailable", "unknown"].includes(s.state), bad = !s || s.state === "unavailable"; return `<div class="dev"><button class="cl" data-a="info" data-id="${esc(e)}">${esc(s?.attributes.friendly_name || e)}</button>${bad ? "<span class=muted>–</span>" : `<button class="sw" role="switch" aria-checked="${on}" data-a="flip" data-id="${esc(e)}" aria-label="${esc(s.attributes.friendly_name || e)}"><i></i></button>`}</div>`; }).join(""); }
   _extras(t) { return t.cfg.extras.map((e) => { const s = this._hass.states[e]; return this._val(s?.attributes.friendly_name || e, esc(s ? (this._hass.formatEntityState ? this._hass.formatEntityState(s) : s.state) : "–"), "", e); }).join(""); }
@@ -473,6 +491,7 @@ class SpawaechterPanel extends HTMLElement {
       case "house": this._houseForm(); break;
       case "span": this._span = id; this._render(); break;
       case "warmer": case "colder": this._temp(id, b.dataset.a === "warmer"); break;
+      case "mode": this._setMode(b.dataset.tub, id); break;
       case "flip": { const on = b.getAttribute("aria-checked") === "true"; b.setAttribute("aria-checked", String(!on)); try { await this._hass.callService(id.split(".")[0], on ? "turn_off" : "turn_on", { entity_id: id }); } catch (x) { this._flash(true, this._err(x)); } break; }
       case "info": this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: id } })); break;
       case "seen": try { await this._ws("fault_seen", { tub: id }); } catch (x) { this._flash(true, this._err(x)); } break;

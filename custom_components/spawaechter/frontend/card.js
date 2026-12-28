@@ -4,7 +4,7 @@
      tub: Hot tub          # name or id; only needed with more than one tub
      title: Whirlpool      # another heading
      costs: false          # hide the costs
-     controls: false       # hide target temperature and switches
+     controls: false       # hide target temperature, heating mode and switches
      readings: false       # hide the extra sensors
      language: de          # de or en; left out: as in the app */
 const VER = new URL(import.meta.url).search, PANEL = `/spawaechter_static/panel.js${VER}`;
@@ -54,6 +54,7 @@ const load = () => (ready ||= import(PANEL).then(({ SpawaechterPanel, FAM, esc }
         <div class="in2">${this._note ? `<div class="bar ${this._note[0] ? "bad" : ""}" role="status" style="margin:0">${esc(this._note[1])}</div>` : ""}${t.warnings.length ? this._warns(t) : ""}<div class="main">${tub(t, (v) => this.n(v), s)}<dl class="facts">${facts}</dl></div>
         ${t.cfg.empty ? "" : `<div class="cg" aria-label="${esc(this.t("guardT"))}">${this._checklist(t).map(([k, l, x]) => `<button data-a="tell" data-id="${k}" aria-pressed="${this._tell === k}" title="${esc(x)}">${FAM.icon[l] || FAM.icon.unknown}${esc(this.t(k === "k_fault" ? "c_msg" : k))}</button>`).join("")}</div>${this._tell ? `<p class="sm" style="margin:-4px 0 0" aria-live="polite">${esc(this._checklist(t).find((x) => x[0] === this._tell)?.[2] || "")}</p>` : ""}`}
         ${w && t.target != null ? `<div class="tg"><span>${esc(this.t("v_target"))}${t.heating ? ` <span class="muted">(${esc(this.t("heating"))})</span>` : ""}</span><div class="step"><button class="btn icon" data-a="colder" data-id="${esc(t.id)}" aria-label="${esc(this.t("colder"))}">−</button><b>${esc(this.n(t.target))}°</b><button class="btn icon" data-a="warmer" data-id="${esc(t.id)}" aria-label="${esc(this.t("warmer"))}">+</button></div></div>` : ""}
+        ${w ? this._modeBox(t) : ""}
         ${c.costs === false ? "" : `<div>${this._costs(t, 170, true)}</div>`}
         ${devs || ex ? `<div><button class="fold" data-a="fold" aria-expanded="${!!this._fold}">${esc(this.t(devs ? "devs" : "more_s"))}<span aria-hidden="true">${this._fold ? "−" : "+"}</span></button>${this._fold ? `${devs}${ex ? `<div class="vals" style="margin-top:10px">${ex}</div>` : ""}` : ""}</div>` : ""}</div>`;
     }
