@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Spawächter",
+        "data": {
+          "admin_only": "Nur Administratoren dürfen es öffnen"
+        },
+        "data_description": {
+          "admin_only": "Aus: Alle im Haus können zusehen. Einstellungen ändern können so oder so nur Administratoren."
+        },
+        "description": "Passt auf deinen Whirlpool auf: warnt, bevor er einfriert, bemerkt Störungen und weiß, was er kostet. Es schaltet nie von selbst etwas."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Spawächter",
+        "data": {
+          "admin_only": "Nur Administratoren dürfen es öffnen"
+        },
+        "data_description": {
+          "admin_only": "Aus: Alle im Haus können zusehen. Einstellungen ändern können so oder so nur Administratoren."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "attention": {
+        "name": "Aufmerksamkeit"
+      },
+      "running": {
+        "name": "Läuft"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Zustand",
+        "state": {
+          "good": "Gut",
+          "fair": "Mittel",
+          "poor": "Schlecht"
+        }
+      },
+      "last_run": {
+        "name": "Zuletzt gelaufen"
+      },
+      "energy_today": {
+        "name": "Energie heute"
+      },
+      "cost_today": {
+        "name": "Kosten heute"
+      }
+    }
+  }
+}

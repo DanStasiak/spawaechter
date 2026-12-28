@@ -1,0 +1,27 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "running": {
+        "default": "mdi:pump-off",
+        "state": {
+          "on": "mdi:pump"
+        }
+      }
+    },
+    "sensor": {
+      "cost_today": {
+        "default": "mdi:cash"
+      },
+      "last_run": {
+        "default": "mdi:hot-tub"
+      },
+      "status": {
+        "default": "mdi:shield-check",
+        "state": {
+          "fair": "mdi:shield-half-full",
+          "poor": "mdi:shield-alert"
+        }
+      }
+    }
+  }
+}

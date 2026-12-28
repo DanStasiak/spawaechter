@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Spawächter",
+        "data": {
+          "admin_only": "Only administrators may open it"
+        },
+        "data_description": {
+          "admin_only": "Off: everyone in the house can look. Only administrators can change settings, either way."
+        },
+        "description": "Watches over your hot tub: warns before it freezes, notices faults and knows what it costs. It never switches anything on its own."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Spawächter",
+        "data": {
+          "admin_only": "Only administrators may open it"
+        },
+        "data_description": {
+          "admin_only": "Off: everyone in the house can look. Only administrators can change settings, either way."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "attention": {
+        "name": "Attention"
+      },
+      "running": {
+        "name": "Running"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "good": "Good",
+          "fair": "Fair",
+          "poor": "Poor"
+        }
+      },
+      "last_run": {
+        "name": "Last run"
+      },
+      "energy_today": {
+        "name": "Energy today"
+      },
+      "cost_today": {
+        "name": "Cost today"
+      }
+    }
+  }
+}

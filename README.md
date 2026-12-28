@@ -1,0 +1,69 @@
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/spawaechter/main/custom_components/spawaechter/brand/logo%402x.png" width="420" alt="Spawächter"></p>
+
+<p align="center"><b>The guardian for your hot tub in Home Assistant.</b><br>It warns you before the tub freezes and knows what it costs.</p>
+
+[Deutsch](README.de.md)
+
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/spawaechter/main/docs/page.webp" width="820" alt="The page of Spawächter"></p>
+
+## What it does
+- **Frost guard.** Does the tub have power? Did the pump run today? Is the water warm enough? Does the tub report a fault? If one answer is no, you see it at once, and it counts more while it freezes outside.
+- **What it costs.** Today, 7 days, 30 days, and every day and month as a bar. With a sensor for grid power it also shows how much your sun or battery covers.
+- **Every run in a log.** When pump and heater ran, for how long, how warm the water got and what it cost.
+- **A card for your dashboards** with everything on one panel.
+- English and German, light and dark, phone and desktop. No cloud, no account.
+
+It only watches and warns. It never switches the tub on or off on its own.
+
+## What you need
+A power meter for the tub is enough: any socket, relay or meter in Home Assistant that shows watts. If the tub itself is in Home Assistant too, for example through Balboa, Gecko or SmartTub, you also get water temperature, target and faults.
+
+## Install
+[![Open in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=DanStasiak&repository=spawaechter&category=integration)
+
+1. Add this repository in the Marketplace, install **Spawächter** and restart Home Assistant.
+2. Settings, Devices & services, Add integration, **Spawächter**.
+3. Open Spawächter in the sidebar and tap **Add a tub**. The costs of the last 60 days appear at once if Home Assistant has them.
+
+## Get a message
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDanStasiak%2Fspawaechter%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fspawaechter%2Fattention.yaml)
+
+The blueprint sends you a message for every new warning and, if you like, reminds you once a day.
+
+## The card
+```yaml
+type: custom:spawaechter-card
+# tub: Hot tub        # only needed with more than one tub
+# title: Whirlpool
+# costs: false        # hide the costs
+# controls: false     # hide target temperature and switches
+# readings: false     # hide the extra sensors
+# language: de
+```
+
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/spawaechter/main/docs/cards.webp" width="820" alt="The card at rest, heating and with a fault"></p>
+
+## How it judges
+| Warning | When |
+|---|---|
+| No power | the meter shows less than your limit for 15 minutes |
+| Meter silent | no reading for 15 minutes, or the same old reading for more than an hour although the meter normally speaks often |
+| Pump did not run | longer than your limit, 26 hours to begin with |
+| Water too cold | below your limit for 10 minutes; it stays until warmer water is seen |
+| Fault | a new message of the tub, until you clear it |
+| Not reached | no connection to the tub for 6 hours |
+
+**Your own power:** the tub counts as the last device that was switched on. Only what your house does not draw from the grid at that moment counts as your own.
+
+## Good to know
+- If Home Assistant or your internet is off, nobody can warn you. Keep the frost protection of the tub itself switched on.
+- It does not judge the water quality. For chlorine and pH follow the label of your product.
+- Many tubs only measure the water while the pump runs. Then you see the last value and how old it is.
+
+## The family
+[Blattwächter](https://github.com/DanStasiak/blattwaechter), [Wasserwächter](https://github.com/DanStasiak/wasserwaechter) and [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha) watch over plants, water and air. All of them work alone. Together they share one bar, one look and one language. How they talk to each other: [FAMILY.md](https://github.com/DanStasiak/wasserwaechter/blob/main/docs/FAMILY.md).
+
+## Support
+Spawächter is free. If it saves your tub one day: [buy me a coffee](https://buymeacoffee.com/dstasiak) or [use PayPal](https://paypal.biz/DanStasiak). More from me: [stasiak.net](https://www.stasiak.net).
+
+MIT license. Fonts: Figtree and Gabarito, SIL Open Font License.

@@ -1,0 +1,26 @@
+"""Lines for Settings → System → Repairs → System information."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from homeassistant.components import system_health
+from homeassistant.core import HomeAssistant, callback
+
+from .const import DOMAIN, VERSION
+
+
+@callback
+def async_register(
+    hass: HomeAssistant, register: system_health.SystemHealthRegistration
+) -> None:
+    """Register the lines."""
+    register.async_register_info(_info)
+
+
+async def _info(hass: HomeAssistant) -> dict[str, Any]:
+    info: dict[str, Any] = {"version": VERSION}
+    if guard := hass.data.get(DOMAIN):
+        info["tubs"] = len(guard.tubs)
+        info["tubs_with_warnings"] = sum(bool(w) for w in guard.warnings.values())
+    return info

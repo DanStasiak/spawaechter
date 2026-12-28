@@ -1,0 +1,66 @@
+blueprint:
+  name: Spawächter - the tub needs attention
+  description: >
+    Runs your actions when Spawächter warns: no power, the pump did not run, water too cold,
+    a fault and more. While it lasts it can remind you every day. In your actions you can use
+    the variables `tub` and `why`.
+  domain: automation
+  author: Dan Stasiak
+  source_url: https://github.com/DanStasiak/spawaechter/blob/main/blueprints/automation/spawaechter/attention.yaml
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    attention:
+      name: Attention sensor
+      description: The attention sensor of your tub.
+      selector:
+        entity:
+          filter:
+            - integration: spawaechter
+              domain: binary_sensor
+              device_class: problem
+    remind:
+      name: Daily reminder
+      description: Repeats the message once a day while a warning lasts.
+      default: true
+      selector:
+        boolean:
+    at:
+      name: Time of the reminder
+      default: "10:00:00"
+      selector:
+        time:
+    actions:
+      name: Actions
+      description: "What to do, for example a notification with the text: {{ tub }}: {{ why }}"
+      selector:
+        action:
+mode: queued
+variables:
+  remind: !input remind
+  sensor: !input attention
+  tub: "{{ state_attr(sensor, 'tub_name') }}"
+  why: >-
+    {% set words = {'no_power': 'no power, please check the breaker', 'meter_silent': 'the power meter gives no new reading',
+    'missed': 'the pump has not run for too long', 'cold': 'the water is too cold', 'fault': 'it reports a fault',
+    'tub_gone': 'Home Assistant has not reached it for hours'} %}
+    {% set out = namespace(l=[]) %}
+    {% for r in state_attr(sensor, 'reasons') or [] %}{% set out.l = out.l + [words.get(r, r)] %}{% endfor %}
+    {{ out.l | join(', ') }}
+triggers:
+  - id: new
+    trigger: state
+    entity_id: !input attention
+    attribute: reasons
+  - id: daily
+    trigger: time
+    at: !input at
+conditions:
+  - condition: state
+    entity_id: !input attention
+    state: "on"
+  - condition: template
+    value_template: >-
+      {{ remind if trigger.id == 'daily' else
+         (state_attr(sensor, 'reasons') or []) | difference((trigger.from_state.attributes.get('reasons') if trigger.from_state else none) or []) | length > 0 }}
+actions: !input actions
