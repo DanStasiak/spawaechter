@@ -4,6 +4,8 @@
 
 [English](README.md)
 
+> **Testversion.** Er läuft gerade an seinem ersten echten Whirlpool. Bitte warte auf die erste reguläre Version, bevor du dich auf ihn verlässt.
+
 <p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/spawaechter/main/docs/page-de.webp" width="820" alt="Die Seite von Spawächter"></p>
 
 ## Was er macht

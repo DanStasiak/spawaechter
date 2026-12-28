@@ -4,6 +4,8 @@
 
 [Deutsch](README.de.md)
 
+> **Test version.** It runs on its first real hot tub right now. Please wait for the first regular release before you rely on it.
+
 <p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/spawaechter/main/docs/page.webp" width="820" alt="The page of Spawächter"></p>
 
 ## What it does
