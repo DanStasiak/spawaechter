@@ -23,6 +23,6 @@ jobs:
           init=$(grep -oP '^VERSION = "\K[^"]+' custom_components/spawaechter/const.py)
           if [ "$init" != "$v" ]; then echo "::error::const.py VERSION ($init) differs from manifest ($v)"; exit 1; fi
           (cd custom_components/spawaechter && zip -qr "$GITHUB_WORKSPACE/spawaechter.zip" .)
-          # 0.1.x and 0.2.x are test versions
+          # 0.1.x and 0.2.x were test versions
           pre=""; case "$v" in 0.[12].*) pre="--prerelease" ;; esac
           gh release create "v$v" --target "$GITHUB_SHA" --title "v$v" --notes-file notes.md $pre spawaechter.zip

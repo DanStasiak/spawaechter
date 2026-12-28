@@ -4,8 +4,6 @@
 
 [Deutsch](README.de.md)
 
-> **Test version.** It runs on its first real hot tub right now. Please wait for the first regular release before you rely on it.
-
 <p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/spawaechter/main/docs/page.webp" width="820" alt="The page of Spawächter"></p>
 
 ## What it does
@@ -27,7 +25,7 @@ A power meter for the tub is enough: any socket, relay or meter in Home Assistan
 ## Install
 [![Open in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=DanStasiak&repository=spawaechter&category=integration)
 
-1. Add this repository in the Marketplace, install **Spawächter** and restart Home Assistant.
+1. Tap the button above, or add `https://github.com/DanStasiak/spawaechter` in the Marketplace as your own repository. Install **Spawächter** and restart Home Assistant.
 2. Settings, Devices & services, Add integration, **Spawächter**.
 3. Open Spawächter in the sidebar and tap **Add a tub**. The costs of the last 60 days appear at once if Home Assistant has them.
 
@@ -70,6 +68,8 @@ type: custom:spawaechter-card
 - Many tubs only measure the water while the pump runs. Then you see the last value and how old it is.
 
 ## The family
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/spawaechter/main/docs/family.webp" width="820" alt="The guardians side by side"></p>
+
 [Blattwächter](https://github.com/DanStasiak/blattwaechter), [Wasserwächter](https://github.com/DanStasiak/wasserwaechter) and [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha) watch over plants, water and air. All of them work alone. Together they share one bar, one look and one language. How they talk to each other: [FAMILY.md](https://github.com/DanStasiak/wasserwaechter/blob/main/docs/FAMILY.md).
 
 ## Support

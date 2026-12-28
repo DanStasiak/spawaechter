@@ -4,8 +4,6 @@
 
 [English](README.md)
 
-> **Testversion.** Er läuft gerade an seinem ersten echten Whirlpool. Bitte warte auf die erste reguläre Version, bevor du dich auf ihn verlässt.
-
 <p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/spawaechter/main/docs/page-de.webp" width="820" alt="Die Seite von Spawächter"></p>
 
 ## Was er macht
@@ -27,7 +25,7 @@ Ein Leistungsmesser für den Whirlpool genügt: jede Steckdose, jedes Relais und
 ## Installieren
 [![Open in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=DanStasiak&repository=spawaechter&category=integration)
 
-1. Füge dieses Repository im Marketplace hinzu, installiere **Spawächter** und starte Home Assistant neu.
+1. Tippe auf den Knopf oben, oder füge `https://github.com/DanStasiak/spawaechter` im Marketplace als eigenes Repository hinzu. Installiere **Spawächter** und starte Home Assistant neu.
 2. Einstellungen, Geräte & Dienste, Integration hinzufügen, **Spawächter**.
 3. Öffne Spawächter in der Seitenleiste und tippe auf **Whirlpool hinzufügen**. Die Kosten der letzten 60 Tage erscheinen sofort, wenn Home Assistant sie hat.
 
@@ -70,6 +68,8 @@ type: custom:spawaechter-card
 - Viele Whirlpools messen das Wasser nur, während die Pumpe läuft. Dann siehst du den letzten Wert und wie alt er ist.
 
 ## Die Familie
+<p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/spawaechter/main/docs/family.webp" width="820" alt="Die Wächter nebeneinander"></p>
+
 [Blattwächter](https://github.com/DanStasiak/blattwaechter), [Wasserwächter](https://github.com/DanStasiak/wasserwaechter) und [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha) passen auf Pflanzen, Wasser und Luft auf. Jeder arbeitet allein. Zusammen teilen sie eine Leiste, ein Aussehen und eine Sprache. Wie sie miteinander reden: [FAMILY.md](https://github.com/DanStasiak/wasserwaechter/blob/main/docs/FAMILY.md).
 
 ## Unterstützen
