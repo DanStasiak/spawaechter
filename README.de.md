@@ -70,7 +70,7 @@ type: custom:spawaechter-card
 ## Die Familie
 <p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/spawaechter/main/docs/family.webp" width="820" alt="Die Wächter nebeneinander"></p>
 
-[Blattwächter](https://github.com/DanStasiak/blattwaechter), [Wasserwächter](https://github.com/DanStasiak/wasserwaechter) und [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha) passen auf Pflanzen, Wasser und Luft auf. Jeder arbeitet allein. Zusammen teilen sie eine Leiste, ein Aussehen und eine Sprache. Wie sie miteinander reden: [FAMILY.md](https://github.com/DanStasiak/wasserwaechter/blob/main/docs/FAMILY.md).
+[Blattwächter](https://github.com/DanStasiak/blattwaechter), [Wasserwächter](https://github.com/DanStasiak/wasserwaechter), [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha) und [Stromwächter](https://github.com/DanStasiak/stromwaechter) passen auf Pflanzen, Wasser, Luft und Strom auf. Jeder arbeitet allein. Zusammen teilen sie eine Leiste, ein Aussehen und eine Sprache. Wie sie miteinander reden: [FAMILY.md](https://github.com/DanStasiak/wasserwaechter/blob/main/docs/FAMILY.md).
 
 ## Unterstützen
 Spawächter ist kostenlos. Wenn er eines Tages deinen Whirlpool rettet: [spendier mir einen Kaffee](https://buymeacoffee.com/dstasiak) oder [nimm PayPal](https://paypal.biz/DanStasiak). Mehr von mir: [stasiak.net](https://www.stasiak.net).

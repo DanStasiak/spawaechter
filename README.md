@@ -70,7 +70,7 @@ type: custom:spawaechter-card
 ## The family
 <p align="center"><img src="https://raw.githubusercontent.com/DanStasiak/spawaechter/main/docs/family.webp" width="820" alt="The guardians side by side"></p>
 
-[Blattwächter](https://github.com/DanStasiak/blattwaechter), [Wasserwächter](https://github.com/DanStasiak/wasserwaechter) and [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha) watch over plants, water and air. All of them work alone. Together they share one bar, one look and one language. How they talk to each other: [FAMILY.md](https://github.com/DanStasiak/wasserwaechter/blob/main/docs/FAMILY.md).
+[Blattwächter](https://github.com/DanStasiak/blattwaechter), [Wasserwächter](https://github.com/DanStasiak/wasserwaechter), [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha) and [Stromwächter](https://github.com/DanStasiak/stromwaechter) watch over plants, water, air and electricity. All of them work alone. Together they share one bar, one look and one language. How they talk to each other: [FAMILY.md](https://github.com/DanStasiak/wasserwaechter/blob/main/docs/FAMILY.md).
 
 ## Support
 Spawächter is free. If it saves your tub one day: [buy me a coffee](https://buymeacoffee.com/dstasiak) or [use PayPal](https://paypal.biz/DanStasiak). More from me: [stasiak.net](https://www.stasiak.net).

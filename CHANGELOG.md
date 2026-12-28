@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+- **A fifth guardian:** [Stromwächter](https://github.com/DanStasiak/stromwaechter) notices when electricity is lost without anybody seeing it: battery, solar system, freezers and the use at night. If it is installed, the bar at the top takes you there. The help knows it too.
+- DE: **Ein fünfter Wächter:** [Stromwächter](https://github.com/DanStasiak/stromwaechter) merkt, wenn unbemerkt Strom verloren geht: Batterie, Solaranlage, Gefrierschränke und der Verbrauch in der Nacht. Ist er installiert, bringt dich die Leiste oben zu ihm. Auch die Hilfe kennt ihn.
+
 ## 0.3.0
 - **The first regular version.** Spawächter leaves the test phase and joins [Blattwächter](https://github.com/DanStasiak/blattwaechter), [Wasserwächter](https://github.com/DanStasiak/wasserwaechter) and [Luftwächter](https://github.com/DanStasiak/luftwaechter-ha). Their bar takes you here once they are up to date.
 - A temperature and its unit always stay on one line.
